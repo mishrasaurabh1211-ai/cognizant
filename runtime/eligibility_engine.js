@@ -1,9 +1,22 @@
+/**
+ * Haq Mera AI — Deterministic Eligibility & Retrieval Engine
+ * Runs natively in both modern browsers (ES Module) and Node.js.
+ */
+
+function toFiniteNumber(val) {
+  if (typeof val === 'boolean' || val === null || val === undefined || val === '') {
+    return null;
+  }
+  const num = Number(val);
+  return Number.isFinite(num) ? num : null;
+}
+
 function evaluateLeafRule(rule, profile) {
   const value = profile[rule.field];
 
-  // Never treat missing or null values as false — mark as unknown
+  // Missing or empty values are always unknown
   if (value === undefined || value === null || value === '') {
-    return { status: 'unknown', rule };
+    return { status: 'unknown', invalid: false, rule };
   }
 
   let passed = false;
@@ -15,17 +28,20 @@ function evaluateLeafRule(rule, profile) {
       passed = value !== rule.value;
       break;
     case 'gte':
-      passed = Number(value) >= Number(rule.value);
-      break;
     case 'lte':
-      passed = Number(value) <= Number(rule.value);
-      break;
     case 'gt':
-      passed = Number(value) > Number(rule.value);
+    case 'lt': {
+      const numVal = toFiniteNumber(value);
+      const numTarget = toFiniteNumber(rule.value);
+      if (numVal === null || numTarget === null) {
+        return { status: 'unknown', invalid: true, rule };
+      }
+      if (rule.op === 'gte') passed = numVal >= numTarget;
+      if (rule.op === 'lte') passed = numVal <= numTarget;
+      if (rule.op === 'gt') passed = numVal > numTarget;
+      if (rule.op === 'lt') passed = numVal < numTarget;
       break;
-    case 'lt':
-      passed = Number(value) < Number(rule.value);
-      break;
+    }
     case 'in':
       passed = Array.isArray(rule.value) && rule.value.includes(value);
       break;
@@ -33,68 +49,122 @@ function evaluateLeafRule(rule, profile) {
       passed = Array.isArray(rule.value) && !rule.value.includes(value);
       break;
     default:
-      return { status: 'unknown', rule };
+      return { status: 'unknown', invalid: false, rule };
   }
 
-  return { status: passed ? 'true' : 'false', rule };
+  return { status: passed ? 'true' : 'false', invalid: false, rule };
 }
 
-function evaluateNode(node, profile, trace) {
-  if (!node) return 'unknown';
-
-  // Logical AND
-  if (Array.isArray(node.all)) {
-    let hasUnknown = false;
-    for (const child of node.all) {
-      const res = evaluateNode(child, profile, trace);
-      if (res === 'false') return 'false';
-      if (res === 'unknown') hasUnknown = true;
-    }
-    return hasUnknown ? 'unknown' : 'true';
+function evaluateNode(node, profile) {
+  if (!node) {
+    return {
+      status: 'unknown',
+      matched_rules: [],
+      failed_rules: [],
+      missing_fields: new Set(),
+      evidence_refs: new Set(),
+    };
   }
 
-  // Logical OR
-  if (Array.isArray(node.any)) {
+  // Logical AND — evaluate all children; drop missing_fields if any child is false
+  if (Array.isArray(node.all)) {
+    let hasFalse = false;
     let hasUnknown = false;
-    for (const child of node.any) {
-      const res = evaluateNode(child, profile, trace);
-      if (res === 'true') return 'true';
-      if (res === 'unknown') hasUnknown = true;
+    const matched = [];
+    const failed = [];
+    const missing = new Set();
+    const evidence = new Set();
+
+    for (const child of node.all) {
+      const res = evaluateNode(child, profile);
+      matched.push(...res.matched_rules);
+      failed.push(...res.failed_rules);
+      res.evidence_refs.forEach((e) => evidence.add(e));
+      if (res.status === 'false') hasFalse = true;
+      if (res.status === 'unknown') {
+        hasUnknown = true;
+        res.missing_fields.forEach((f) => missing.add(f));
+      }
     }
-    return hasUnknown ? 'unknown' : 'false';
+
+    const status = hasFalse ? 'false' : hasUnknown ? 'unknown' : 'true';
+    return {
+      status,
+      matched_rules: matched,
+      failed_rules: failed,
+      missing_fields: status === 'unknown' ? missing : new Set(),
+      evidence_refs: evidence,
+    };
+  }
+
+  // Logical OR — evaluate all children; drop missing_fields if any child is true
+  if (Array.isArray(node.any)) {
+    let hasTrue = false;
+    let hasUnknown = false;
+    const matched = [];
+    const failed = [];
+    const missing = new Set();
+    const evidence = new Set();
+
+    for (const child of node.any) {
+      const res = evaluateNode(child, profile);
+      matched.push(...res.matched_rules);
+      if (res.status === 'true') hasTrue = true;
+      if (res.status === 'unknown') {
+        hasUnknown = true;
+        res.missing_fields.forEach((f) => missing.add(f));
+      }
+      if (res.status === 'false') {
+        failed.push(...res.failed_rules);
+      }
+      res.evidence_refs.forEach((e) => evidence.add(e));
+    }
+
+    const status = hasTrue ? 'true' : hasUnknown ? 'unknown' : 'false';
+    return {
+      status,
+      matched_rules: matched,
+      failed_rules: status === 'false' ? failed : [],
+      missing_fields: status === 'unknown' ? missing : new Set(),
+      evidence_refs: evidence,
+    };
   }
 
   // Logical NOT
   if (node.not) {
-    const res = evaluateNode(node.not, profile, trace);
-    if (res === 'true') return 'false';
-    if (res === 'false') return 'true';
-    return 'unknown';
+    const res = evaluateNode(node.not, profile);
+    const status = res.status === 'true' ? 'false' : res.status === 'false' ? 'true' : 'unknown';
+    return {
+      status,
+      matched_rules: res.matched_rules,
+      failed_rules: res.failed_rules,
+      missing_fields: status === 'unknown' ? res.missing_fields : new Set(),
+      evidence_refs: res.evidence_refs,
+    };
   }
 
   // Leaf rule
   const { status, rule } = evaluateLeafRule(node, profile);
+  const matched = [];
+  const failed = [];
+  const missing = new Set();
+  const evidence = new Set();
+
   if (status === 'true') {
-    trace.matched_rules.push(rule.id || rule.field);
-    if (rule.evidence_ref) trace.evidence_refs.add(rule.evidence_ref);
+    matched.push(rule.id || rule.field);
+    if (rule.evidence_ref) evidence.add(rule.evidence_ref);
   } else if (status === 'false') {
-    trace.failed_rules.push(rule.id || rule.field);
-    if (rule.evidence_ref) trace.evidence_refs.add(rule.evidence_ref);
+    failed.push(rule.id || rule.field);
+    if (rule.evidence_ref) evidence.add(rule.evidence_ref);
   } else {
-    trace.missing_fields.add(rule.field);
+    missing.add(rule.field);
   }
-  return status;
+
+  return { status, matched_rules: matched, failed_rules: failed, missing_fields: missing, evidence_refs: evidence };
 }
 
 export function evaluateScheme(scheme, profile = {}) {
-  const trace = {
-    matched_rules: [],
-    failed_rules: [],
-    missing_fields: new Set(),
-    evidence_refs: new Set(),
-  };
-
-  const rawStatus = evaluateNode(scheme.eligibility, profile, trace);
+  const trace = evaluateNode(scheme.eligibility, profile);
   const statusMap = {
     true: 'eligible',
     false: 'not_eligible',
@@ -107,7 +177,10 @@ export function evaluateScheme(scheme, profile = {}) {
     localized_names: scheme.localized_names || {},
     jurisdiction: scheme.jurisdiction || 'central',
     category: scheme.category || 'welfare',
-    status: statusMap[rawStatus] || 'unknown',
+    verification_status: scheme.verification_status || 'unverified',
+    last_verified: scheme.last_verified || null,
+    verified_by: scheme.verified_by || null,
+    status: statusMap[trace.status] || 'unknown',
     matched_rules: trace.matched_rules,
     failed_rules: trace.failed_rules,
     missing_fields: Array.from(trace.missing_fields),
