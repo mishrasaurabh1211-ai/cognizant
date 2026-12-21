@@ -1,24 +1,23 @@
-@'
-# Knowledge Base, Retrieval & Evaluation Spec
-**Owner:** Saurabh Mishra (Member 3 — Data Science & Knowledge Management)
-**Project:** Haq Mera AI — Open Agentic Web (`haq-mera-ai-web-agent`)
-
-## 1. Scheme JSON Schema (`data/schemes/*.json`)
-Each verified welfare scheme follows a uniform structure:
-- `id`, `version`, `jurisdiction` (`central` | `west_bengal`), `category`
-- `localized_names`: `{ "en": "...", "hi": "...", "bn": "..." }`
-- `aliases`: list of multilingual/colloquial search terms
-- `benefits_summary`, `application_status`, `deadline`
-- `eligibility`: rule tree (`all` / `any` / `not`) with `{ id, field, op, value, evidence_ref }`
-- `documents`, `application_link`, `offline_steps`, `sources`, `verification_status`, `last_verified`
-
-## 2. Deterministic Evaluation Contract
-### Input: Citizen Profile
-```json
 {
-  "state": "west_bengal",
-  "gender": "female",
-  "age": 30,
-  "swasthya_sathi_enrolled": true,
-  "annual_income": null
+  "scheme_id": "lakshmir_bhandar_v1",
+  "name": "Lakshmir Bhandar",
+  "localized_names": {
+    "en": "Lakshmir Bhandar",
+    "hi": "लक्ष्मीर भंडार",
+    "bn": "লক্ষ্মীর ভাণ্ডার"
+  },
+  "jurisdiction": "west_bengal",
+  "category": "financial_assistance",
+  "status": "eligible",
+  "matched_rules": ["r1_state", "r2_gender", "r3_age"],
+  "failed_rules": [],
+  "missing_fields": [],
+  "evidence_refs": ["wb_lb_guideline_2024"],
+  "action_plan": {
+    "benefits_summary": "Monthly financial assistance for adult women in West Bengal.",
+    "documents": ["Aadhaar", "Swasthya Sathi Card", "Bank Passbook"],
+    "application_link": "[https://socialsecurity.wb.gov.in/](https://socialsecurity.wb.gov.in/)",
+    "offline_steps": ["Apply at Duare Sarkar camp or BDO/SDO office"]
+  },
+  "sources": ["[https://socialsecurity.wb.gov.in/](https://socialsecurity.wb.gov.in/)"]
 }
