@@ -1,0 +1,122 @@
+{
+  "id": "rupashree_prakalpa_v1",
+  "version": "1",
+  "jurisdiction": "west_bengal",
+  "category": "welfare",
+  "localized_names": {
+    "en": "Rupashree Prakalpa",
+    "bn": "রূপশ্রী প্রকল্প",
+    "hi": "रूपश्री प्रकल्प"
+  },
+  "aliases": [
+    "rupashree",
+    "rupashree prakalpa",
+    "west bengal marriage grant",
+    "wb rupashree"
+  ],
+  "benefits_summary": "One-time financial grant of ₹25,000 for economically stressed families in West Bengal at the time of an adult daughter's first marriage (annual family income ≤ ₹1,50,000), transferred at least 5 days before the proposed marriage date.",
+  "verification_status": "unverified",
+  "application_status": "open",
+  "deadline": null,
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1_gender",
+        "field": "gender",
+        "op": "eq",
+        "value": "female",
+        "evidence_ref": "wb-darjeeling-rupashree"
+      },
+      {
+        "id": "r2_age_min",
+        "field": "age",
+        "op": "gte",
+        "value": 18,
+        "evidence_ref": "wb-darjeeling-rupashree"
+      },
+      {
+        "id": "r3_marital_status",
+        "field": "marital_status",
+        "op": "eq",
+        "value": "unmarried",
+        "evidence_ref": "wb-darjeeling-rupashree"
+      },
+      {
+        "id": "r4_first_marriage",
+        "field": "first_marriage",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "wb-darjeeling-rupashree"
+      },
+      {
+        "id": "r5_residency",
+        "any": [
+          {
+            "id": "r5a_state",
+            "field": "state",
+            "op": "eq",
+            "value": "west_bengal",
+            "evidence_ref": "wb-darjeeling-rupashree"
+          },
+          {
+            "id": "r5b_residency_years",
+            "field": "residency_years",
+            "op": "gte",
+            "value": 5,
+            "evidence_ref": "wb-darjeeling-rupashree"
+          }
+        ]
+      },
+      {
+        "id": "r6_income_cap",
+        "field": "annual_family_income",
+        "op": "lte",
+        "value": 150000,
+        "evidence_ref": "wb-darjeeling-rupashree"
+      },
+      {
+        "id": "r7_groom_age_min",
+        "field": "groom_age",
+        "op": "gte",
+        "value": 21,
+        "evidence_ref": "wb-darjeeling-rupashree"
+      }
+    ]
+  },
+  "documents": {
+    "mandatory": [
+      "Age proof of applicant (Birth Certificate, Voter ID, PAN, Madhyamik Admit Card, or School Leaving Certificate)",
+      "Age proof of prospective groom (Birth Certificate, Voter ID, PAN, Madhyamik Admit Card, or School Leaving Certificate)",
+      "Proof of proposed marriage (wedding invitation card, notice for marriage registration, or self-declaration)",
+      "Self-declaration of never-married status, family income, and West Bengal residence",
+      "Self-attested copy of active sole-holder savings passbook (with NEFT/IFSC/MICR details)",
+      "Coloured passport-size photographs of both applicant and prospective groom"
+    ],
+    "optional": [
+      "Kanyashree ID (if previously registered)"
+    ]
+  },
+  "application_link": "https://wbcdwdsw.gov.in/",
+  "offline_steps": [
+    {
+      "office_type": "Block Development Officer (rural) / Sub-Divisional Officer (municipal) / Municipal Commissioner (corporation)",
+      "jurisdiction": "West Bengal",
+      "procedure": "Collect the free application form from your local BDO, SDO, or Municipal Corporation office (or download it from wbcdwdsw.gov.in), attach all supporting documents, and submit it at least 30 days and not more than 60 days before the proposed marriage date for field verification."
+    }
+  ],
+  "sources": [
+    {
+      "ref_id": "wb-darjeeling-rupashree",
+      "title": "Rupashree Prakalpa - Darjeeling District, Government of West Bengal",
+      "url": "https://darjeeling.gov.in/rupashree/",
+      "section_or_page": "Eligibility Criteria, Method of Applying & Disbursement"
+    },
+    {
+      "ref_id": "myscheme-wbrupashree",
+      "title": "Rupashree Prakalpa - myScheme",
+      "url": "https://www.myscheme.gov.in/schemes/wbrupashree",
+      "section_or_page": "Eligibility, Benefits & FAQs"
+    }
+  ],
+  "last_verified": "2026-12-19"
+}

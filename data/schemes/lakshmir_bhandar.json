@@ -1,0 +1,103 @@
+{
+  "id": "lakshmir_bhandar_v1",
+  "version": "1",
+  "jurisdiction": "west_bengal",
+  "category": "welfare",
+  "localized_names": {
+    "en": "Lakshmir Bhandar",
+    "bn": "লক্ষ্মীর ভাণ্ডার",
+    "hi": "लक्ष्मीर भंडार"
+  },
+  "aliases": [
+    "lakshmir bhandar",
+    "lakhsmir bhandar",
+    "laxmi bhandar",
+    "west bengal women allowance",
+    "wb lakshmir bhandar"
+  ],
+  "benefits_summary": "Monthly financial assistance for eligible adult women in West Bengal: ₹1,200 per month for SC/ST category women and ₹1,000 per month for General/OBC/other category women via Direct Benefit Transfer.",
+  "verification_status": "unverified",
+  "application_status": "open",
+  "deadline": null,
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1_state",
+        "field": "state",
+        "op": "eq",
+        "value": "west_bengal",
+        "evidence_ref": "wb-wcd-lakshmir-bhandar"
+      },
+      {
+        "id": "r2_gender",
+        "field": "gender",
+        "op": "eq",
+        "value": "female",
+        "evidence_ref": "wb-wcd-lakshmir-bhandar"
+      },
+      {
+        "id": "r3_age_min",
+        "field": "age",
+        "op": "gte",
+        "value": 25,
+        "evidence_ref": "wb-wcd-lakshmir-bhandar"
+      },
+      {
+        "id": "r4_age_max",
+        "field": "age",
+        "op": "lte",
+        "value": 60,
+        "evidence_ref": "wb-wcd-lakshmir-bhandar"
+      },
+      {
+        "id": "r5_swasthya_sathi",
+        "field": "swasthya_sathi_enrolled",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "wb-wcd-lakshmir-bhandar"
+      },
+      {
+        "id": "r6_not_govt_employee_or_pensioner",
+        "field": "govt_employee_or_pensioner",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "wb-wcd-lakshmir-bhandar"
+      }
+    ]
+  },
+  "documents": {
+    "mandatory": [
+      "Swasthya Sathi card",
+      "Self-declaration of West Bengal residence and non-government employment status",
+      "Coloured passport-size photograph",
+      "Self-attested copy of active single-holder savings passbook",
+      "Government-issued identity proof"
+    ],
+    "optional": [
+      "SC/ST caste certificate (mandatory for the ₹1,200/month SC/ST benefit tier)"
+    ]
+  },
+  "application_link": "https://socialsecurity.wb.gov.in/",
+  "offline_steps": [
+    {
+      "office_type": "Duare Sarkar Camp / BDO / SDO / Municipal Corporation",
+      "jurisdiction": "West Bengal",
+      "procedure": "Collect the free Lakshmir Bhandar application form from your nearest Duare Sarkar camp, attach self-attested copies of all supporting documents, and submit it at the camp to receive an acknowledgement receipt."
+    }
+  ],
+  "sources": [
+    {
+      "ref_id": "wb-wcd-lakshmir-bhandar",
+      "title": "Notification No. 3399-WCD/12099/5/2021 - Department of Women & Child Development and Social Welfare, GoWB",
+      "url": "https://www.aowbjsws.org/pdf/impord/Notification%20of%20Lakshmir%20Bhandar%20Scheme.pdf",
+      "section_or_page": "Scheme Beneficiaries, Method of Applying & Sanctioning Authority"
+    },
+    {
+      "ref_id": "vikaspedia-lakshmir-bhandar",
+      "title": "Lakshmir Bhandar Scheme - Vikaspedia",
+      "url": "https://schemes.vikaspedia.in/viewcontent/schemesall/state-specific-schemes/welfare-schemes-of-west-bengal/lakhsmir-bhandar-scheme?lgn=en",
+      "section_or_page": "Eligibility, Benefits & Documents"
+    }
+  ],
+  "last_verified": "2026-12-19"
+}

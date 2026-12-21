@@ -1,0 +1,108 @@
+{
+  "id": "pmjjby_v1",
+  "version": "1",
+  "jurisdiction": "central",
+  "category": "insurance",
+  "localized_names": {
+    "en": "Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY)",
+    "bn": "প্রধানমন্ত্রী জীবন জ্যোতি বিমা যোজনা",
+    "hi": "प्रधानमंत्री जीवन ज्योति बीमा योजना"
+  },
+  "aliases": [
+    "pmjjby",
+    "jeevan jyoti",
+    "jeevan jyoti bima",
+    "jeevan jyoti bima yojana",
+    "pradhan mantri jeevan jyoti bima yojana",
+    "436 rupee life insurance"
+  ],
+  "benefits_summary": "One-year renewable term life insurance (1 June to 31 May) at ₹436 per year (pro-rata ₹342/₹228/₹114 for delayed enrolment) offering ₹2 lakh on death due to any cause, with a 30-day lien period for non-accidental deaths.",
+  "verification_status": "unverified",
+  "application_status": "open",
+  "deadline": null,
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1_age_min",
+        "field": "age",
+        "op": "gte",
+        "value": 18,
+        "evidence_ref": "jansuraksha-pmjjby-rules"
+      },
+      {
+        "id": "r2_age_max",
+        "field": "age",
+        "op": "lte",
+        "value": 50,
+        "evidence_ref": "jansuraksha-pmjjby-rules"
+      },
+      {
+        "id": "r3_participating_savings_holder",
+        "field": "has_participating_savings_account",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "jansuraksha-pmjjby-rules"
+      },
+      {
+        "id": "r4_not_institutional_account",
+        "field": "institutional_account_holder",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "jansuraksha-pmjjby-rules"
+      },
+      {
+        "id": "r5_auto_debit_consent",
+        "field": "consents_to_auto_debit",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "jansuraksha-pmjjby-rules"
+      },
+      {
+        "id": "r6_single_policy_rule",
+        "field": "already_enrolled_pmjjby_other_account",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "indiapost-pmjjby"
+      }
+    ]
+  },
+  "documents": {
+    "mandatory": [
+      "Duly filled PMJJBY consent-cum-declaration enrolment form with nominee details",
+      "Active savings passbook from a participating bank or post office",
+      "Valid identity proof (as accepted by the participating bank or post office)"
+    ],
+    "optional": [
+      "Copy of nominee identity proof (to simplify future claim settlement)"
+    ]
+  },
+  "application_link": "https://www.jansuraksha.in/",
+  "offline_steps": [
+    {
+      "office_type": "Participating Bank Branch / Post Office / Business Correspondent (BC)",
+      "jurisdiction": "All States & UTs",
+      "procedure": "Submit the PMJJBY consent-cum-declaration form (or enrol via net banking/mobile banking) authorising the annual ₹436 auto-debit. Late enrolments pay a pro-rata premium (₹342 Sep–Nov, ₹228 Dec–Feb, ₹114 Mar–May) and carry a 30-day lien for non-accidental deaths."
+    }
+  ],
+  "sources": [
+    {
+      "ref_id": "jansuraksha-pmjjby-rules",
+      "title": "Revised Rules for Pradhan Mantri Jeevan Jyoti Bima Yojana (w.e.f. 1.6.2022)",
+      "url": "https://jansuraksha.gov.in/Files/PMJJBY/ENGLISH/Rules.pdf",
+      "section_or_page": "Sections 1–9 (Scope, Enrolment, Pro-Rata Premium, Lien & Eligibility)"
+    },
+    {
+      "ref_id": "indiapost-pmjjby",
+      "title": "Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY) - India Post",
+      "url": "https://www.indiapost.gov.in/insurance-services/pmjjby",
+      "section_or_page": "Details of the Scheme, Scope of Coverage & Forms"
+    },
+    {
+      "ref_id": "myscheme-pmjjby",
+      "title": "Pradhan Mantri Jeevan Jyoti Bima Yojana - myScheme",
+      "url": "https://www.myscheme.gov.in/schemes/pmjjby",
+      "section_or_page": "Eligibility, Benefits & FAQs"
+    }
+  ],
+  "last_verified": "2026-12-19"
+}

@@ -1,0 +1,123 @@
+{
+  "id": "kanyashree_prakalpa_v1",
+  "version": "1",
+  "jurisdiction": "west_bengal",
+  "category": "education",
+  "localized_names": {
+    "en": "Kanyashree Prakalpa",
+    "bn": "কন্যাশ্রী প্রকল্প",
+    "hi": "कन्याश्री प्रकल्प"
+  },
+  "aliases": [
+    "kanyashree",
+    "kanyashree prakalpa",
+    "wbkanyashree",
+    "k1 k2 scholarship west bengal"
+  ],
+  "benefits_summary": "Conditional cash transfer for unmarried girl students in West Bengal: annual scholarship (K1, ages 13–18) and a one-time grant of ₹25,000 (K2, ages 18–19) transferred directly to the student's own bank account.",
+  "verification_status": "unverified",
+  "application_status": "open",
+  "deadline": null,
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1_state",
+        "field": "state",
+        "op": "eq",
+        "value": "west_bengal",
+        "evidence_ref": "wb-kanyashree-portal"
+      },
+      {
+        "id": "r2_gender",
+        "field": "gender",
+        "op": "eq",
+        "value": "female",
+        "evidence_ref": "wb-kanyashree-portal"
+      },
+      {
+        "id": "r3_age_min",
+        "field": "age",
+        "op": "gte",
+        "value": 13,
+        "evidence_ref": "wb-kanyashree-portal"
+      },
+      {
+        "id": "r4_age_max",
+        "field": "age",
+        "op": "lte",
+        "value": 19,
+        "evidence_ref": "wb-kanyashree-portal"
+      },
+      {
+        "id": "r5_student",
+        "field": "student",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "wb-kanyashree-portal"
+      },
+      {
+        "id": "r6_marital_status",
+        "field": "marital_status",
+        "op": "eq",
+        "value": "unmarried",
+        "evidence_ref": "wb-kanyashree-portal"
+      },
+      {
+        "id": "r7_income_or_waiver",
+        "any": [
+          {
+            "id": "r7a_income_cap",
+            "field": "annual_family_income",
+            "op": "lte",
+            "value": 120000,
+            "evidence_ref": "wb-kanyashree-portal"
+          },
+          {
+            "id": "r7b_disability_waiver",
+            "field": "disability",
+            "op": "eq",
+            "value": true,
+            "evidence_ref": "wb-kanyashree-portal"
+          }
+        ]
+      }
+    ]
+  },
+  "documents": {
+    "mandatory": [
+      "Birth certificate or valid age proof (mandatory for K2)",
+      "Declaration of unmarried status signed by a parent",
+      "Passbook copy of an active savings account in the student's own name",
+      "Family income certificate (waived for 40%+ disability, orphans, or JJ Act Home residents)",
+      "School/college enrollment confirmation from a recognized West Bengal institution",
+      "Passport-size photograph"
+    ],
+    "optional": [
+      "Disability certificate (if 40% or more)",
+      "Death certificates of parents (if both parents are deceased)"
+    ]
+  },
+  "application_link": "https://www.wbkanyashree.gov.in/",
+  "offline_steps": [
+    {
+      "office_type": "Registered Educational Institution (Kanyashree Nodal Teacher)",
+      "jurisdiction": "West Bengal",
+      "procedure": "Collect the K1 or K2 application form from your school, college, or vocational training institution, attach supporting documents and passbook copy, and submit it to the head of the institution for online upload and verification."
+    }
+  ],
+  "sources": [
+    {
+      "ref_id": "wb-kanyashree-portal",
+      "title": "Kanyashree Prakalpa - Vikaspedia / Official WB Guidelines",
+      "url": "https://www.wbkanyashree.gov.in/",
+      "section_or_page": "Eligibility, Components & Documents Required"
+    },
+    {
+      "ref_id": "myscheme-wbkanyashree",
+      "title": "Kanyashree Prakalpa - myScheme",
+      "url": "https://www.myscheme.gov.in/schemes/wbkanyashree",
+      "section_or_page": "Eligibility & Benefits"
+    }
+  ],
+  "last_verified": "2026-12-19"
+}

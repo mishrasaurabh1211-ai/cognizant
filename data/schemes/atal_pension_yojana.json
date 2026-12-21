@@ -1,0 +1,107 @@
+{
+  "id": "atal_pension_yojana_v1",
+  "version": "1",
+  "jurisdiction": "central",
+  "category": "pension",
+  "localized_names": {
+    "en": "Atal Pension Yojana (APY)",
+    "bn": "অটল পেনশন যোজনা",
+    "hi": "अटल पेंशन योजना"
+  },
+  "aliases": [
+    "apy",
+    "atal pension",
+    "atal pension yojana",
+    "1000 to 5000 pension scheme",
+    "pfrda pension"
+  ],
+  "benefits_summary": "Guaranteed minimum monthly pension of ₹1,000, ₹2,000, ₹3,000, ₹4,000, or ₹5,000 starting at age 60 depending on entry age and contribution amount (monthly, quarterly, or half-yearly auto-debit), with lifetime pension to the spouse and corpus return to the nominee after both pass away.",
+  "verification_status": "unverified",
+  "application_status": "open",
+  "deadline": null,
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1_age_min",
+        "field": "age",
+        "op": "gte",
+        "value": 18,
+        "evidence_ref": "jansuraksha-apy-details"
+      },
+      {
+        "id": "r2_age_max",
+        "field": "age",
+        "op": "lte",
+        "value": 40,
+        "evidence_ref": "jansuraksha-apy-details"
+      },
+      {
+        "id": "r3_participating_savings_holder",
+        "field": "has_participating_savings_account",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "nps-trust-apy-faq"
+      },
+      {
+        "id": "r4_not_income_tax_payer",
+        "field": "is_or_was_income_tax_payer",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "jansuraksha-apy-details"
+      },
+      {
+        "id": "r5_auto_debit_consent",
+        "field": "consents_to_auto_debit",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "nps-trust-apy-faq"
+      },
+      {
+        "id": "r6_single_account_rule",
+        "field": "already_enrolled_apy",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "nps-trust-apy-faq"
+      }
+    ]
+  },
+  "documents": {
+    "mandatory": [
+      "Duly filled APY subscriber registration form with nominee (and spouse, if married) details",
+      "Active savings passbook from a participating bank or post office",
+      "Active mobile number for SMS alerts and periodic APY updates"
+    ],
+    "optional": [
+      "Identity proof for e-APY / KYC verification (as accepted by the participating bank or post office)"
+    ]
+  },
+  "application_link": "https://www.jansuraksha.in/",
+  "offline_steps": [
+    {
+      "office_type": "Participating Bank Branch / Post Office / Business Correspondent (BC)",
+      "jurisdiction": "All States & UTs",
+      "procedure": "Visit the branch where you hold a savings passbook (or apply online via net banking / e-APY), select a guaranteed monthly pension slab (₹1,000–₹5,000) and contribution frequency (monthly, quarterly, or half-yearly), provide nominee details, and authorise auto-debit."
+    }
+  ],
+  "sources": [
+    {
+      "ref_id": "jansuraksha-apy-details",
+      "title": "Atal Pension Yojana (APY) - Details of the Scheme",
+      "url": "https://jansuraksha.gov.in/Files/APY/ENGLISH/APY.pdf",
+      "section_or_page": "Sections 2, 3, 4 & 5 (Eligibility & 1 Oct 2022 Tax-Payer Exclusion)"
+    },
+    {
+      "ref_id": "nps-trust-apy-faq",
+      "title": "Frequently Asked Questions - Atal Pension Yojana - NPS Trust",
+      "url": "https://npstrust.org.in/sites/default/files/inline-images/01-APY_FAQ.pdf",
+      "section_or_page": "Q3, Q10–Q19, Q28 (Age Limit, Single Account & Nomination)"
+    },
+    {
+      "ref_id": "myscheme-apy",
+      "title": "Atal Pension Yojana - myScheme",
+      "url": "https://www.myscheme.gov.in/schemes/apy",
+      "section_or_page": "Eligibility, Exclusions & Application Process"
+    }
+  ],
+  "last_verified": "2026-12-19"
+}

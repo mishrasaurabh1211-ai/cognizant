@@ -1,0 +1,120 @@
+{
+  "id": "yuvasree_prakalpa_v1",
+  "version": "1",
+  "jurisdiction": "west_bengal",
+  "category": "livelihood",
+  "localized_names": {
+    "en": "Yuvasree Prakalpa",
+    "bn": "যুবশ্রী প্রকল্প",
+    "hi": "युवश्री प्रकल्प"
+  },
+  "aliases": [
+    "yuvasree",
+    "yuvashree",
+    "yuvasree prakalpa",
+    "yuva utsaha prakalpa",
+    "wb unemployment allowance",
+    "bekar bhata west bengal"
+  ],
+  "benefits_summary": "Monthly financial assistance of ₹1,500 for selected unemployed jobseekers enrolled with the West Bengal Employment Bank to upgrade skills for employment or self-employment.",
+  "verification_status": "unverified",
+  "application_status": "open",
+  "deadline": null,
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1_state",
+        "field": "state",
+        "op": "eq",
+        "value": "west_bengal",
+        "evidence_ref": "wb-employment-bank"
+      },
+      {
+        "id": "r2_occupation",
+        "field": "occupation",
+        "op": "eq",
+        "value": "unemployed",
+        "evidence_ref": "wb-employment-bank"
+      },
+      {
+        "id": "r3_age_min",
+        "field": "age",
+        "op": "gte",
+        "value": 18,
+        "evidence_ref": "wb-employment-bank"
+      },
+      {
+        "id": "r4_age_max",
+        "field": "age",
+        "op": "lte",
+        "value": 45,
+        "evidence_ref": "wb-employment-bank"
+      },
+      {
+        "id": "r5_education_min",
+        "field": "education_level",
+        "op": "gte",
+        "value": 8,
+        "evidence_ref": "wb-employment-bank"
+      },
+      {
+        "id": "r6_employment_bank",
+        "field": "employment_bank_enrolled",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "wb-employment-bank"
+      },
+      {
+        "id": "r7_no_prior_self_emp_loan",
+        "field": "prior_govt_self_employment_assistance",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "wb-employment-bank"
+      },
+      {
+        "id": "r8_one_per_family",
+        "field": "family_member_receiving_yuvasree",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "wb-employment-bank"
+      }
+    ]
+  },
+  "documents": {
+    "mandatory": [
+      "Annexure-I (Application Form), Annexure-II (Unemployment Certificate from a Group-A Officer), and Annexure-III (Self-Declaration)",
+      "Proof of age and identification (Madhyamik Admit Card, Certificate, Transfer Certificate, or Birth Certificate)",
+      "Latest educational qualification marksheet or certificate (Class 8 pass or above)",
+      "Proof of West Bengal residence (Ration Card or Voter ID Card)",
+      "Employment Bank enrolment acknowledgement / registration number",
+      "Copy of active savings passbook"
+    ],
+    "optional": [
+      "Caste certificate (SC/ST/OBC, if applicable)",
+      "Government Hospital disability certificate (if 40% or more)"
+    ]
+  },
+  "application_link": "https://employmentbankwb.gov.in/yuvasree.php",
+  "offline_steps": [
+    {
+      "office_type": "Nearest Employment Exchange / Sub-Divisional Office",
+      "jurisdiction": "West Bengal",
+      "procedure": "Enrol online as a jobseeker at employmentbankwb.gov.in to get a temporary enrolment ID, then visit your nearest Employment Exchange with original supporting documents for validation. Once shortlisted for Yuvasree, submit filled Annexures I, II, and III along with supporting documents to the Sub-Divisional Office."
+    }
+  ],
+  "sources": [
+    {
+      "ref_id": "wb-employment-bank",
+      "title": "Employment Bank - Labour Department, Government of West Bengal",
+      "url": "https://employmentbankwb.gov.in/yuvasree.php",
+      "section_or_page": "Yuvasree Scheme Guidelines & Enrolment"
+    },
+    {
+      "ref_id": "myscheme-yuvasree",
+      "title": "Yuvasree Prakalpa - myScheme",
+      "url": "https://www.myscheme.gov.in/schemes/yuvasree",
+      "section_or_page": "Eligibility, Benefits & Documents Required"
+    }
+  ],
+  "last_verified": "2026-12-19"
+}

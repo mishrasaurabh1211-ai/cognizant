@@ -1,0 +1,122 @@
+{
+  "id": "pm_kisan_v1",
+  "version": "1",
+  "jurisdiction": "central",
+  "category": "agriculture",
+  "localized_names": {
+    "en": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+    "bn": "প্রধানমন্ত্রী কিষাণ সম্মান নিধি",
+    "hi": "प्रधानमंत्री किसान सम्मान निधि"
+  },
+  "aliases": [
+    "pm kisan",
+    "pm-kisan",
+    "kisan samman nidhi",
+    "pm kisan samman nidhi",
+    "farmer income support"
+  ],
+  "benefits_summary": "Direct income support of ₹6,000 per year (in three equal installments of ₹2,000 every four months: April–July, August–November, and December–March) to eligible landholding farmer families via Direct Benefit Transfer.",
+  "verification_status": "unverified",
+  "application_status": "open",
+  "deadline": null,
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1_cultivable_landholding",
+        "field": "owns_cultivable_land",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "pmkisan-operational-guidelines"
+      },
+      {
+        "id": "r2_not_institutional_landholder",
+        "field": "institutional_landholder",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "pmkisan-operational-guidelines"
+      },
+      {
+        "id": "r3_not_constitutional_or_elected",
+        "field": "constitutional_or_elected_office_holder",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "pmkisan-revised-faq"
+      },
+      {
+        "id": "r4_not_govt_employee",
+        "field": "govt_employee_excluding_group_d",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "pmkisan-operational-guidelines"
+      },
+      {
+        "id": "r5_not_high_pensioner",
+        "field": "monthly_pension_10k_or_more_excluding_group_d",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "pmkisan-operational-guidelines"
+      },
+      {
+        "id": "r6_not_income_tax_payer",
+        "field": "paid_income_tax_last_year",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "pmkisan-operational-guidelines"
+      },
+      {
+        "id": "r7_not_registered_professional",
+        "field": "registered_practicing_professional",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "pmkisan-revised-faq"
+      },
+      {
+        "id": "r8_one_per_family",
+        "field": "family_member_receiving_pm_kisan",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "pmkisan-portal"
+      }
+    ]
+  },
+  "documents": {
+    "mandatory": [
+      "Cultivable land ownership records (Khasra/Khatauni or equivalent state land records)",
+      "Active mobile number for e-KYC and SMS alerts",
+      "Proof of identity and residency (as prescribed by the State/UT)",
+      "DBT-enabled savings passbook details"
+    ],
+    "optional": [
+      "Succession/inheritance documentation (if land ownership transferred after 01-02-2019 due to death of landholder)"
+    ]
+  },
+  "application_link": "https://pmkisan.gov.in/",
+  "offline_steps": [
+    {
+      "office_type": "Common Service Centre (CSC) / Local Patwari / Tehsildar / Block Agriculture Office",
+      "jurisdiction": "All States & UTs",
+      "procedure": "Visit your nearest Common Service Centre (CSC) or local revenue/agriculture officer with land records and identity proof to complete New Farmer Registration and mandatory biometric/OTP e-KYC."
+    }
+  ],
+  "sources": [
+    {
+      "ref_id": "pmkisan-portal",
+      "title": "PM-KISAN Samman Nidhi Official Portal",
+      "url": "https://pmkisan.gov.in/",
+      "section_or_page": "Home, Important Note & e-KYC"
+    },
+    {
+      "ref_id": "pmkisan-operational-guidelines",
+      "title": "Revised PM-KISAN Operational Guidelines - Ministry of Agriculture & Farmers Welfare",
+      "url": "https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf",
+      "section_or_page": "Sections 2, 3, 4, 5 & 10"
+    },
+    {
+      "ref_id": "pmkisan-revised-faq",
+      "title": "PM-KISAN Revised FAQ",
+      "url": "https://pmkisan.gov.in/Documents/RevisedFAQ.pdf",
+      "section_or_page": "Eligibility, Exclusions & Cut-off Date"
+    }
+  ],
+  "last_verified": "2026-12-19"
+}

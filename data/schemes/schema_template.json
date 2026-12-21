@@ -1,0 +1,61 @@
+{
+  "id": "demo_scheme_v1",
+  "version": "1",
+  "jurisdiction": "central",
+  "category": "education",
+  "localized_names": {
+    "en": "Example Student Scholarship",
+    "bn": "উদাহরণ ছাত্র বৃত্তি",
+    "hi": "उदाहरण छात्र छात्रवृत्ति"
+  },
+  "aliases": ["example scholarship", "student grant", "demo scheme"],
+  "benefits_summary": "Illustrative fictional benefit for contract and unit testing only.",
+  "verification_status": "verified_for_test_only",
+  "application_status": "open",
+  "deadline": null,
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1",
+        "field": "age",
+        "op": "gte",
+        "value": 18,
+        "evidence_ref": "fixture-1"
+      },
+      {
+        "id": "r2",
+        "field": "student",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "fixture-2"
+      }
+    ]
+  },
+  "documents": {
+    "mandatory": ["Student ID card", "Income certificate"],
+    "optional": ["Previous marksheet"]
+  },
+  "application_link": null,
+  "offline_steps": [
+    {
+      "office_type": "Block Development Office (BDO) or District Welfare Office",
+      "jurisdiction": "Relevant district/block",
+      "procedure": "Submit printed application form with verified copies of mandatory documents."
+    }
+  ],
+  "sources": [
+    {
+      "ref_id": "fixture-1",
+      "title": "Official Guidelines PDF (Fixture)",
+      "url": "https://example.gov.in/guidelines.pdf",
+      "section_or_page": "Section 2.1"
+    },
+    {
+      "ref_id": "fixture-2",
+      "title": "Official Guidelines PDF (Fixture)",
+      "url": "https://example.gov.in/guidelines.pdf",
+      "section_or_page": "Section 2.3"
+    }
+  ],
+  "last_verified": null
+}

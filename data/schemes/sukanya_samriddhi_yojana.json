@@ -1,0 +1,115 @@
+{
+  "id": "sukanya_samriddhi_yojana_v1",
+  "version": "1",
+  "jurisdiction": "central",
+  "category": "savings",
+  "localized_names": {
+    "en": "Sukanya Samriddhi Yojana (SSY)",
+    "bn": "সুকন্যা সমৃদ্ধি যোজনা",
+    "hi": "सुकन्या समृद्धि योजना"
+  },
+  "aliases": [
+    "ssy",
+    "sukanya samriddhi",
+    "sukanya samriddhi yojana",
+    "sukanya samriddhi account",
+    "girl child savings scheme"
+  ],
+  "benefits_summary": "Government-backed savings scheme for a girl child with 8.2% annual interest (Oct–Dec 2026 quarter, subject to quarterly reset), deposits of ₹250 to ₹1,50,000 per financial year for 15 years, maturity at 21 years from opening (or on marriage after age 18), partial withdrawal up to 50% for higher education after age 18/Class 10, and EEE tax benefits.",
+  "verification_status": "unverified",
+  "application_status": "open",
+  "deadline": null,
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1_gender",
+        "field": "gender",
+        "op": "eq",
+        "value": "female",
+        "evidence_ref": "nsi-ssy-guidelines"
+      },
+      {
+        "id": "r2_age_under_10",
+        "field": "age",
+        "op": "lt",
+        "value": 10,
+        "evidence_ref": "nsi-ssy-guidelines"
+      },
+      {
+        "id": "r3_resident_indian",
+        "field": "is_resident_indian_citizen",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "nsi-ssy-guidelines"
+      },
+      {
+        "id": "r4_opened_by_guardian",
+        "field": "opened_by_parent_or_legal_guardian",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "nsi-ssy-guidelines"
+      },
+      {
+        "id": "r5_single_account_per_girl",
+        "field": "already_has_ssy_account",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "nsi-ssy-guidelines"
+      },
+      {
+        "id": "r6_family_cap_or_twins_triplets",
+        "any": [
+          {
+            "id": "r6a_max_two_per_family",
+            "field": "family_ssy_account_count",
+            "op": "lt",
+            "value": 2,
+            "evidence_ref": "nsi-ssy-guidelines"
+          },
+          {
+            "id": "r6b_twins_triplets_exception",
+            "field": "is_twin_or_triplet_birth_order",
+            "op": "eq",
+            "value": true,
+            "evidence_ref": "nsi-ssy-guidelines"
+          }
+        ]
+      }
+    ]
+  },
+  "documents": {
+    "mandatory": [
+      "Birth certificate of the girl child (issued by municipal authority or authorised registrar)",
+      "Duly filled SSY Account Opening Form (Form-1 / Form SSA-1)",
+      "Identity and address proof of the parent or legal guardian (per KYC norms)",
+      "Initial deposit of at least ₹250"
+    ],
+    "optional": [
+      "Medical certificate (if opening more than two accounts due to twins or triplets)",
+      "Legal guardianship certificate or court order (if opened by a legal guardian rather than a parent)"
+    ]
+  },
+  "application_link": "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=89",
+  "offline_steps": [
+    {
+      "office_type": "Post Office / Authorised Public or Private Sector Bank Branch",
+      "jurisdiction": "All States & UTs",
+      "procedure": "Visit any Post Office or authorised bank branch with the girl child's birth certificate, guardian KYC documents, and passport-size photographs. Submit the account opening form with an initial deposit of at least ₹250 to receive the SSY passbook."
+    }
+  ],
+  "sources": [
+    {
+      "ref_id": "nsi-ssy-guidelines",
+      "title": "Sukanya Samriddhi Account Scheme - National Savings Institute",
+      "url": "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=89",
+      "section_or_page": "Introduction, Eligibility, Deposit Limits & Maturity"
+    },
+    {
+      "ref_id": "myscheme-ssy",
+      "title": "Sukanya Samriddhi Yojana - myScheme",
+      "url": "https://www.myscheme.gov.in/schemes/ssy",
+      "section_or_page": "Eligibility, Benefits & Documents"
+    }
+  ],
+  "last_verified": "2026-12-19"
+}

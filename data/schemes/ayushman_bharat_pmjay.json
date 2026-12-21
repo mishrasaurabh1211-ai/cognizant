@@ -1,0 +1,101 @@
+{
+  "id": "ayushman_bharat_pmjay_v1",
+  "version": "1",
+  "jurisdiction": "central",
+  "category": "health",
+  "localized_names": {
+    "en": "Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB PM-JAY)",
+    "bn": "আয়ুষ্মান ভারত প্রধানমন্ত্রী জন আরোগ্য যোজনা",
+    "hi": "आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना"
+  },
+  "aliases": [
+    "pmjay",
+    "pm-jay",
+    "ayushman bharat",
+    "ayushman card",
+    "ayushman vay vandana",
+    "5 lakh health insurance"
+  ],
+  "benefits_summary": "Cashless secondary and tertiary hospitalisation cover of up to ₹5 lakh per family per year across empanelled public and private hospitals nationwide (covering pre-existing diseases from Day 1, 3 days pre-hospitalisation, and 15 days post-hospitalisation), with an additional ₹5 lakh top-up exclusively for senior citizens aged 70+ under the Ayushman Vay Vandana Card.",
+  "verification_status": "unverified",
+  "application_status": "open",
+  "deadline": null,
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1_pathway",
+        "any": [
+          {
+            "id": "r1a_senior_70_plus",
+            "field": "age",
+            "op": "gte",
+            "value": 70,
+            "evidence_ref": "nha-pmjay-portal"
+          },
+          {
+            "id": "r1b_secc_listed",
+            "field": "listed_in_secc_2011_or_pmjay",
+            "op": "eq",
+            "value": true,
+            "evidence_ref": "nha-pmjay-portal"
+          },
+          {
+            "id": "r1c_frontline_worker",
+            "field": "is_asha_or_anganwadi_worker",
+            "op": "eq",
+            "value": true,
+            "evidence_ref": "nha-pmjay-portal"
+          },
+          {
+            "id": "r1d_auto_included_group",
+            "field": "is_pmjay_auto_included_category",
+            "op": "eq",
+            "value": true,
+            "evidence_ref": "nha-pmjay-portal"
+          }
+        ]
+      },
+      {
+        "id": "r2_not_cghs_echs_capf",
+        "field": "enrolled_in_cghs_echs_or_capf",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "nha-pmjay-portal"
+      }
+    ]
+  },
+  "documents": {
+    "mandatory": [
+      "Government-approved photo identity proof for e-KYC verification",
+      "Ration card or family composition certificate (for household verification)",
+      "Active mobile number for OTP-based authentication"
+    ],
+    "optional": [
+      "Age proof document (for senior citizens 70+ applying for the Ayushman Vay Vandana Card)",
+      "Disability certificate or SC/ST caste certificate (if applicable)"
+    ]
+  },
+  "application_link": "https://beneficiary.nha.gov.in/",
+  "offline_steps": [
+    {
+      "office_type": "Empanelled Hospital Ayushman Mitra Desk / Common Service Centre (CSC)",
+      "jurisdiction": "All States & UTs",
+      "procedure": "Visit beneficiary.nha.gov.in or an empanelled hospital's Ayushman Mitra desk / CSC with your family ID and photo ID to verify eligibility, complete biometric or OTP e-KYC, and download your free digital Ayushman Card."
+    }
+  ],
+  "sources": [
+    {
+      "ref_id": "nha-pmjay-portal",
+      "title": "Ayushman Bharat PM-JAY Official Beneficiary Portal - NHA",
+      "url": "https://beneficiary.nha.gov.in/",
+      "section_or_page": "Eligibility Verification, e-KYC & Ayushman Vay Vandana"
+    },
+    {
+      "ref_id": "pmjay-gov-in",
+      "title": "National Health Authority - PM-JAY Guidelines",
+      "url": "https://pmjay.gov.in/",
+      "section_or_page": "SECC 2011 Inclusion/Exclusion Criteria & 70+ Expansion"
+    }
+  ],
+  "last_verified": "2026-12-19"
+}

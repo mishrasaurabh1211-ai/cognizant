@@ -1,0 +1,107 @@
+{
+  "id": "pmsby_v1",
+  "version": "1",
+  "jurisdiction": "central",
+  "category": "insurance",
+  "localized_names": {
+    "en": "Pradhan Mantri Suraksha Bima Yojana (PMSBY)",
+    "bn": "প্রধানমন্ত্রী সুরক্ষা বিমা যোজনা",
+    "hi": "प्रधानमंत्री सुरक्षा बीमा योजना"
+  },
+  "aliases": [
+    "pmsby",
+    "suraksha bima",
+    "suraksha bima yojana",
+    "20 rupee accident insurance",
+    "pradhan mantri suraksha bima yojana"
+  ],
+  "benefits_summary": "One-year renewable personal accident insurance (1 June to 31 May) at ₹20 per year offering ₹2 lakh for accidental death or permanent total disability and ₹1 lakh for permanent partial disability (loss of sight in one eye or use of one hand/foot).",
+  "verification_status": "unverified",
+  "application_status": "open",
+  "deadline": null,
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1_age_min",
+        "field": "age",
+        "op": "gte",
+        "value": 18,
+        "evidence_ref": "jansuraksha-pmsby-rules"
+      },
+      {
+        "id": "r2_age_max",
+        "field": "age",
+        "op": "lte",
+        "value": 70,
+        "evidence_ref": "jansuraksha-pmsby-rules"
+      },
+      {
+        "id": "r3_participating_savings_holder",
+        "field": "has_participating_savings_account",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "jansuraksha-pmsby-rules"
+      },
+      {
+        "id": "r4_not_institutional_account",
+        "field": "institutional_account_holder",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "jansuraksha-pmsby-faq"
+      },
+      {
+        "id": "r5_auto_debit_consent",
+        "field": "consents_to_auto_debit",
+        "op": "eq",
+        "value": true,
+        "evidence_ref": "jansuraksha-pmsby-rules"
+      },
+      {
+        "id": "r6_single_policy_rule",
+        "field": "already_enrolled_pmsby_other_account",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "jansuraksha-pmsby-faq"
+      }
+    ]
+  },
+  "documents": {
+    "mandatory": [
+      "Duly filled PMSBY consent-cum-declaration enrolment form with nominee details",
+      "Active savings passbook from a participating bank or post office",
+      "Valid identity proof (as accepted by the participating bank or post office)"
+    ],
+    "optional": [
+      "Copy of nominee identity proof (to simplify future claim settlement)"
+    ]
+  },
+  "application_link": "https://www.jansuraksha.in/pmsbyScheme",
+  "offline_steps": [
+    {
+      "office_type": "Participating Bank Branch / Post Office / Business Correspondent (BC)",
+      "jurisdiction": "All States & UTs",
+      "procedure": "Submit the PMSBY consent-cum-declaration form (or enrol via net banking/mobile banking) authorising the annual ₹20 auto-debit on or before 1 June (late enrolments are covered from the date of auto-debit)."
+    }
+  ],
+  "sources": [
+    {
+      "ref_id": "jansuraksha-pmsby-rules",
+      "title": "Rules for the Pradhan Mantri Suraksha Bima Yojana (w.e.f. 1.6.2022)",
+      "url": "https://jansuraksha.gov.in/Files/PMSBY/English/Rules.pdf",
+      "section_or_page": "Details of the Scheme, Benefits, Premium & Administration"
+    },
+    {
+      "ref_id": "jansuraksha-pmsby-faq",
+      "title": "FAQs on Pradhan Mantri Suraksha Bima Yojana (PMSBY)",
+      "url": "https://jansuraksha.gov.in/Files/PMSBY/ENGLISH/FAQ.pdf",
+      "section_or_page": "Q1–Q17 (Eligibility, Joint Accounts, Institutional Exclusions)"
+    },
+    {
+      "ref_id": "myscheme-pmsby",
+      "title": "Pradhan Mantri Suraksha Bima Yojana - myScheme",
+      "url": "https://www.myscheme.gov.in/schemes/pmsby",
+      "section_or_page": "Eligibility, Details & FAQs"
+    }
+  ],
+  "last_verified": "2026-12-19"
+}
