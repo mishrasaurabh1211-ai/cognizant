@@ -1,5 +1,6 @@
 /**
  * Haq Mera AI — Deterministic Eligibility & Retrieval Engine
+ * Owner: Saurabh Mishra (Member 3 - Data Science & Knowledge Management)
  * Runs natively in both modern browsers (ES Module) and Node.js.
  */
 
@@ -14,9 +15,8 @@ function toFiniteNumber(val) {
 function evaluateLeafRule(rule, profile) {
   const value = profile[rule.field];
 
-  // Missing or empty values are always unknown
   if (value === undefined || value === null || value === '') {
-    return { status: 'unknown', invalid: false, rule };
+    return { status: 'unknown', observed: null, rule };
   }
 
   let passed = false;
@@ -34,7 +34,7 @@ function evaluateLeafRule(rule, profile) {
       const numVal = toFiniteNumber(value);
       const numTarget = toFiniteNumber(rule.value);
       if (numVal === null || numTarget === null) {
-        return { status: 'unknown', invalid: true, rule };
+        return { status: 'unknown', observed: value, rule };
       }
       if (rule.op === 'gte') passed = numVal >= numTarget;
       if (rule.op === 'lte') passed = numVal <= numTarget;
@@ -49,10 +49,10 @@ function evaluateLeafRule(rule, profile) {
       passed = Array.isArray(rule.value) && !rule.value.includes(value);
       break;
     default:
-      return { status: 'unknown', invalid: false, rule };
+      return { status: 'unknown', observed: value, rule };
   }
 
-  return { status: passed ? 'true' : 'false', invalid: false, rule };
+  return { status: passed ? 'true' : 'false', observed: value, rule };
 }
 
 function evaluateNode(node, profile) {
@@ -63,10 +63,11 @@ function evaluateNode(node, profile) {
       failed_rules: [],
       missing_fields: new Set(),
       evidence_refs: new Set(),
+      clause: null,
     };
   }
 
-  // Logical AND — evaluate all children; drop missing_fields if any child is false
+  // Logical AND
   if (Array.isArray(node.all)) {
     let hasFalse = false;
     let hasUnknown = false;
@@ -74,9 +75,11 @@ function evaluateNode(node, profile) {
     const failed = [];
     const missing = new Set();
     const evidence = new Set();
+    const children = [];
 
     for (const child of node.all) {
       const res = evaluateNode(child, profile);
+      children.push(res.clause);
       matched.push(...res.matched_rules);
       failed.push(...res.failed_rules);
       res.evidence_refs.forEach((e) => evidence.add(e));
@@ -94,10 +97,11 @@ function evaluateNode(node, profile) {
       failed_rules: failed,
       missing_fields: status === 'unknown' ? missing : new Set(),
       evidence_refs: evidence,
+      clause: { id: node.id || 'all_group', combinator: 'all', outcome: status, children },
     };
   }
 
-  // Logical OR — evaluate all children; drop missing_fields if any child is true
+  // Logical OR
   if (Array.isArray(node.any)) {
     let hasTrue = false;
     let hasUnknown = false;
@@ -105,9 +109,11 @@ function evaluateNode(node, profile) {
     const failed = [];
     const missing = new Set();
     const evidence = new Set();
+    const children = [];
 
     for (const child of node.any) {
       const res = evaluateNode(child, profile);
+      children.push(res.clause);
       matched.push(...res.matched_rules);
       if (res.status === 'true') hasTrue = true;
       if (res.status === 'unknown') {
@@ -127,6 +133,7 @@ function evaluateNode(node, profile) {
       failed_rules: status === 'false' ? failed : [],
       missing_fields: status === 'unknown' ? missing : new Set(),
       evidence_refs: evidence,
+      clause: { id: node.id || 'any_group', combinator: 'any', outcome: status, children },
     };
   }
 
@@ -140,11 +147,12 @@ function evaluateNode(node, profile) {
       failed_rules: res.failed_rules,
       missing_fields: status === 'unknown' ? res.missing_fields : new Set(),
       evidence_refs: res.evidence_refs,
+      clause: { id: node.id || 'not_group', combinator: 'not', outcome: status, children: [res.clause] },
     };
   }
 
   // Leaf rule
-  const { status, rule } = evaluateLeafRule(node, profile);
+  const { status, observed, rule } = evaluateLeafRule(node, profile);
   const matched = [];
   const failed = [];
   const missing = new Set();
@@ -160,7 +168,22 @@ function evaluateNode(node, profile) {
     missing.add(rule.field);
   }
 
-  return { status, matched_rules: matched, failed_rules: failed, missing_fields: missing, evidence_refs: evidence };
+  return {
+    status,
+    matched_rules: matched,
+    failed_rules: failed,
+    missing_fields: missing,
+    evidence_refs: evidence,
+    clause: {
+      id: rule.id || rule.field,
+      field: rule.field,
+      op: rule.op,
+      expected: rule.value,
+      observed,
+      outcome: status,
+      evidence_ref: rule.evidence_ref || null,
+    },
+  };
 }
 
 export function evaluateScheme(scheme, profile = {}) {
@@ -185,6 +208,7 @@ export function evaluateScheme(scheme, profile = {}) {
     failed_rules: trace.failed_rules,
     missing_fields: Array.from(trace.missing_fields),
     evidence_refs: Array.from(trace.evidence_refs),
+    clause_results: trace.clause ? [trace.clause] : [],
     action_plan: {
       benefits_summary: scheme.benefits_summary || '',
       documents: scheme.documents || [],
