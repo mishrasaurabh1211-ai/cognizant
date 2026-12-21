@@ -1,0 +1,127 @@
+{
+  "manifest_version": "1.0.0",
+  "last_updated": "2026-12-21",
+  "total_schemes": 10,
+  "schemes": [
+    {
+      "file": "atal_pension_yojana.json",
+      "scheme_id": "atal_pension_yojana_v1",
+      "name_en": "Atal Pension Yojana (APY)",
+      "jurisdiction": "central",
+      "category": "pension",
+      "application_link": "https://www.jansuraksha.in/",
+      "official_source_url": "https://jansuraksha.gov.in/Files/APY/ENGLISH/APY.pdf",
+      "verification_status": "unverified",
+      "last_verified": "2026-12-19",
+      "verified_by": "Saurabh Mishra (Member 3)"
+    },
+    {
+      "file": "ayushman_bharat_pmjay.json",
+      "scheme_id": "ayushman_bharat_pmjay_v1",
+      "name_en": "Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB PM-JAY)",
+      "jurisdiction": "central",
+      "category": "health",
+      "application_link": "https://beneficiary.nha.gov.in/",
+      "official_source_url": "https://beneficiary.nha.gov.in/",
+      "verification_status": "unverified",
+      "last_verified": "2026-12-19",
+      "verified_by": "Saurabh Mishra (Member 3)"
+    },
+    {
+      "file": "kanyashree_prakalpa.json",
+      "scheme_id": "kanyashree_prakalpa_v1",
+      "name_en": "Kanyashree Prakalpa",
+      "jurisdiction": "west_bengal",
+      "category": "education",
+      "application_link": "https://www.wbkanyashree.gov.in/",
+      "official_source_url": "https://www.wbkanyashree.gov.in/",
+      "verification_status": "unverified",
+      "last_verified": "2026-12-19",
+      "verified_by": "Saurabh Mishra (Member 3)"
+    },
+    {
+      "file": "lakshmir_bhandar.json",
+      "scheme_id": "lakshmir_bhandar_v1",
+      "name_en": "Lakshmir Bhandar",
+      "jurisdiction": "west_bengal",
+      "category": "welfare",
+      "application_link": "https://socialsecurity.wb.gov.in/",
+      "official_source_url": "https://www.aowbjsws.org/pdf/impord/Notification%20of%20Lakshmir%20Bhandar%20Scheme.pdf",
+      "verification_status": "unverified",
+      "last_verified": "2026-12-19",
+      "verified_by": "Saurabh Mishra (Member 3)"
+    },
+    {
+      "file": "pm_kisan.json",
+      "scheme_id": "pm_kisan_v1",
+      "name_en": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+      "jurisdiction": "central",
+      "category": "agriculture",
+      "application_link": "https://pmkisan.gov.in/",
+      "official_source_url": "https://pmkisan.gov.in/",
+      "verification_status": "unverified",
+      "last_verified": "2026-12-19",
+      "verified_by": "Saurabh Mishra (Member 3)"
+    },
+    {
+      "file": "pmjjby.json",
+      "scheme_id": "pmjjby_v1",
+      "name_en": "Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY)",
+      "jurisdiction": "central",
+      "category": "insurance",
+      "application_link": "https://www.jansuraksha.in/",
+      "official_source_url": "https://jansuraksha.gov.in/Files/PMJJBY/ENGLISH/Rules.pdf",
+      "verification_status": "unverified",
+      "last_verified": "2026-12-19",
+      "verified_by": "Saurabh Mishra (Member 3)"
+    },
+    {
+      "file": "pmsby.json",
+      "scheme_id": "pmsby_v1",
+      "name_en": "Pradhan Mantri Suraksha Bima Yojana (PMSBY)",
+      "jurisdiction": "central",
+      "category": "insurance",
+      "application_link": "https://www.jansuraksha.in/pmsbyScheme",
+      "official_source_url": "https://jansuraksha.gov.in/Files/PMSBY/English/Rules.pdf",
+      "verification_status": "unverified",
+      "last_verified": "2026-12-19",
+      "verified_by": "Saurabh Mishra (Member 3)"
+    },
+    {
+      "file": "rupashree_prakalpa.json",
+      "scheme_id": "rupashree_prakalpa_v1",
+      "name_en": "Rupashree Prakalpa",
+      "jurisdiction": "west_bengal",
+      "category": "welfare",
+      "application_link": "https://wbcdwdsw.gov.in/",
+      "official_source_url": "https://darjeeling.gov.in/rupashree/",
+      "verification_status": "unverified",
+      "last_verified": "2026-12-19",
+      "verified_by": "Saurabh Mishra (Member 3)"
+    },
+    {
+      "file": "sukanya_samriddhi_yojana.json",
+      "scheme_id": "sukanya_samriddhi_yojana_v1",
+      "name_en": "Sukanya Samriddhi Yojana (SSY)",
+      "jurisdiction": "central",
+      "category": "savings",
+      "application_link": "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=89",
+      "official_source_url": "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=89",
+      "verification_status": "unverified",
+      "last_verified": "2026-12-19",
+      "verified_by": "Saurabh Mishra (Member 3)"
+    },
+    {
+      "file": "yuvasree_prakalpa.json",
+      "scheme_id": "yuvasree_prakalpa_v1",
+      "name_en": "Yuvasree Prakalpa",
+      "jurisdiction": "west_bengal",
+      "category": "livelihood",
+      "application_link": "https://employmentbankwb.gov.in/yuvasree.php",
+      "official_source_url": "https://employmentbankwb.gov.in/yuvasree.php",
+      "verification_status": "unverified",
+      "last_verified": "2026-12-19",
+      "verified_by": "Saurabh Mishra (Member 3)"
+    }
+  ]
+}
