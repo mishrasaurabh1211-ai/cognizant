@@ -5,28 +5,58 @@
  */
 
 function toFiniteNumber(val) {
-  if (typeof val === 'boolean' || val === null || val === undefined || val === '') {
-    return null;
+  if (typeof val === 'number') {
+    return Number.isFinite(val) ? val : null;
   }
-  const num = Number(val);
-  return Number.isFinite(num) ? num : null;
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (!trimmed) return null;
+    const num = Number(trimmed);
+    return Number.isFinite(num) ? num : null;
+  }
+  return null;
+}
+
+function normalizeToken(val) {
+  return val.trim().toLowerCase().replace(/\s+/g, '_');
 }
 
 function evaluateLeafRule(rule, profile) {
-  const value = profile[rule.field];
+  let value = profile[rule.field];
 
-  if (value === undefined || value === null || value === '') {
+  if (value === undefined || value === null) {
     return { status: 'unknown', observed: null, rule };
+  }
+  if (typeof value === 'string') {
+    value = value.trim();
+    if (value === '') {
+      return { status: 'unknown', observed: null, rule };
+    }
   }
 
   let passed = false;
   switch (rule.op) {
     case 'eq':
-      passed = value === rule.value;
+    case 'neq': {
+      const target = rule.value;
+      if (typeof target === 'number') {
+        const numVal = toFiniteNumber(value);
+        if (numVal === null) return { status: 'unknown', observed: value, rule };
+        passed = rule.op === 'eq' ? numVal === target : numVal !== target;
+      } else if (typeof target === 'boolean') {
+        if (typeof value !== 'boolean') return { status: 'unknown', observed: value, rule };
+        passed = rule.op === 'eq' ? value === target : value !== target;
+      } else if (typeof target === 'string') {
+        if (typeof value !== 'string') return { status: 'unknown', observed: value, rule };
+        const normVal = normalizeToken(value);
+        const normTarget = normalizeToken(target);
+        passed = rule.op === 'eq' ? normVal === normTarget : normVal !== normTarget;
+      } else {
+        if (typeof value !== typeof target) return { status: 'unknown', observed: value, rule };
+        passed = rule.op === 'eq' ? value === target : value !== target;
+      }
       break;
-    case 'neq':
-      passed = value !== rule.value;
-      break;
+    }
     case 'gte':
     case 'lte':
     case 'gt':
@@ -43,11 +73,28 @@ function evaluateLeafRule(rule, profile) {
       break;
     }
     case 'in':
-      passed = Array.isArray(rule.value) && rule.value.includes(value);
+    case 'not_in': {
+      if (!Array.isArray(rule.value) || rule.value.length === 0) {
+        return { status: 'unknown', observed: value, rule };
+      }
+      const expectedType = typeof rule.value[0];
+      if (expectedType === 'number') {
+        const numVal = toFiniteNumber(value);
+        if (numVal === null) return { status: 'unknown', observed: value, rule };
+        const hit = rule.value.includes(numVal);
+        passed = rule.op === 'in' ? hit : !hit;
+      } else if (expectedType === 'string') {
+        if (typeof value !== 'string') return { status: 'unknown', observed: value, rule };
+        const normVal = normalizeToken(value);
+        const hit = rule.value.some((v) => typeof v === 'string' && normalizeToken(v) === normVal);
+        passed = rule.op === 'in' ? hit : !hit;
+      } else {
+        if (typeof value !== expectedType) return { status: 'unknown', observed: value, rule };
+        const hit = rule.value.includes(value);
+        passed = rule.op === 'in' ? hit : !hit;
+      }
       break;
-    case 'not_in':
-      passed = Array.isArray(rule.value) && !rule.value.includes(value);
-      break;
+    }
     default:
       return { status: 'unknown', observed: value, rule };
   }
@@ -137,14 +184,14 @@ function evaluateNode(node, profile) {
     };
   }
 
-  // Logical NOT
+  // Logical NOT — swap matched_rules and failed_rules to match inverted outcome
   if (node.not) {
     const res = evaluateNode(node.not, profile);
     const status = res.status === 'true' ? 'false' : res.status === 'false' ? 'true' : 'unknown';
     return {
       status,
-      matched_rules: res.matched_rules,
-      failed_rules: res.failed_rules,
+      matched_rules: res.failed_rules,
+      failed_rules: res.matched_rules,
       missing_fields: status === 'unknown' ? res.missing_fields : new Set(),
       evidence_refs: res.evidence_refs,
       clause: { id: node.id || 'not_group', combinator: 'not', outcome: status, children: [res.clause] },
@@ -211,7 +258,7 @@ export function evaluateScheme(scheme, profile = {}) {
     clause_results: trace.clause ? [trace.clause] : [],
     action_plan: {
       benefits_summary: scheme.benefits_summary || '',
-      documents: scheme.documents || [],
+      documents: scheme.documents || { mandatory: [], optional: [] },
       application_link: scheme.application_link || '',
       offline_steps: scheme.offline_steps || [],
     },
@@ -220,7 +267,7 @@ export function evaluateScheme(scheme, profile = {}) {
 }
 
 export function rankAndFilterSchemes(schemes, profile = {}, query = '') {
-  const q = query.trim().toLowerCase();
+  const q = String(query ?? '').trim().toLowerCase();
 
   const filtered = schemes.filter((scheme) => {
     if (!q) return true;
