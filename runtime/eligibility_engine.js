@@ -184,14 +184,14 @@ function evaluateNode(node, profile) {
     };
   }
 
-  // Logical NOT — swap matched_rules and failed_rules to match inverted outcome
+  // Logical NOT — guard swapped matched_rules/failed_rules to avoid leaking compound child rules
   if (node.not) {
     const res = evaluateNode(node.not, profile);
     const status = res.status === 'true' ? 'false' : res.status === 'false' ? 'true' : 'unknown';
     return {
       status,
-      matched_rules: res.failed_rules,
-      failed_rules: res.matched_rules,
+      matched_rules: status === 'true' ? res.failed_rules : [],
+      failed_rules: status === 'false' ? res.matched_rules : [],
       missing_fields: status === 'unknown' ? res.missing_fields : new Set(),
       evidence_refs: res.evidence_refs,
       clause: { id: node.id || 'not_group', combinator: 'not', outcome: status, children: [res.clause] },
