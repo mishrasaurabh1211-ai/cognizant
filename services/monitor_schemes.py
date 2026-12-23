@@ -30,6 +30,7 @@ class StagedSchemeUpdate:
     raw_excerpt: str
     verification_status: VerificationStatus = "unverified"
     verified_by: Optional[str] = None
+    last_verified: Optional[str] = None
     change_history: List[Dict[str, Any]] = field(default_factory=list)
 
 
@@ -85,6 +86,7 @@ def promote_verified_update(update: StagedSchemeUpdate, verifier_id: str = "m3")
         raise ValueError("verifier_id is required to promote a scheme update.")
     update.verification_status = "verified"
     update.verified_by = verifier_id
+    update.last_verified = datetime.now(timezone.utc).isoformat()
     return update
 
 
