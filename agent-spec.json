@@ -1,7 +1,7 @@
 {
   "name": "haq-mera-ai-web-agent",
-  "version": "0.1.0",
-  "description": "Multilingual welfare scheme discovery and explainable preliminary eligibility agent powered by verified JSON rules.",
+  "version": "0.2.0",
+  "description": "Multilingual welfare scheme discovery and explainable preliminary eligibility agent powered by deterministic JSON rules.",
   "languages": ["en", "hi", "bn"],
   "capabilities": [
     "scheme_discovery",
@@ -10,15 +10,24 @@
     "cross_agent_query"
   ],
   "data_sources": [
-    "data/schemes/"
+    "data/schemes/source_audit_manifest.json",
+    "data/field_labels.json"
+  ],
+  "tools": [
+    "website_update_profile",
+    "website_get_eligibility_summary",
+    "website_query_peer_origin"
   ],
   "guardrails": {
     "no_pii_collection": true,
     "deterministic_rules_only": true,
-    "preliminary_disclaimer": true
+    "preliminary_disclaimer": true,
+    "explicit_peer_consent": true
   },
   "runtime": {
-    "entry": "runtime/agent_runtime.py",
+    "type": "esm-browser",
+    "entry": "runtime/index.js",
+    "evaluator": "runtime/eligibility_engine.js",
     "ui": "web/index.html"
   }
 }
