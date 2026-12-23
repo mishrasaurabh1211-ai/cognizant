@@ -13,7 +13,7 @@
       "official_source_url": "https://jansuraksha.gov.in/Files/APY/ENGLISH/APY.pdf",
       "verification_status": "unverified",
       "last_verified": "2026-12-19",
-      "verified_by": "Saurabh Mishra (Member 3)"
+      "verified_by": "m3"
     },
     {
       "file": "ayushman_bharat_pmjay.json",
@@ -25,7 +25,7 @@
       "official_source_url": "https://beneficiary.nha.gov.in/",
       "verification_status": "unverified",
       "last_verified": "2026-12-19",
-      "verified_by": "Saurabh Mishra (Member 3)"
+      "verified_by": "m3"
     },
     {
       "file": "kanyashree_prakalpa.json",
@@ -37,7 +37,7 @@
       "official_source_url": "https://www.wbkanyashree.gov.in/",
       "verification_status": "unverified",
       "last_verified": "2026-12-19",
-      "verified_by": "Saurabh Mishra (Member 3)"
+      "verified_by": "m3"
     },
     {
       "file": "lakshmir_bhandar.json",
@@ -49,7 +49,7 @@
       "official_source_url": "https://www.aowbjsws.org/pdf/impord/Notification%20of%20Lakshmir%20Bhandar%20Scheme.pdf",
       "verification_status": "unverified",
       "last_verified": "2026-12-19",
-      "verified_by": "Saurabh Mishra (Member 3)"
+      "verified_by": "m3"
     },
     {
       "file": "pm_kisan.json",
@@ -61,7 +61,7 @@
       "official_source_url": "https://pmkisan.gov.in/",
       "verification_status": "unverified",
       "last_verified": "2026-12-19",
-      "verified_by": "Saurabh Mishra (Member 3)"
+      "verified_by": "m3"
     },
     {
       "file": "pmjjby.json",
@@ -73,7 +73,7 @@
       "official_source_url": "https://jansuraksha.gov.in/Files/PMJJBY/ENGLISH/Rules.pdf",
       "verification_status": "unverified",
       "last_verified": "2026-12-19",
-      "verified_by": "Saurabh Mishra (Member 3)"
+      "verified_by": "m3"
     },
     {
       "file": "pmsby.json",
@@ -85,7 +85,7 @@
       "official_source_url": "https://jansuraksha.gov.in/Files/PMSBY/English/Rules.pdf",
       "verification_status": "unverified",
       "last_verified": "2026-12-19",
-      "verified_by": "Saurabh Mishra (Member 3)"
+      "verified_by": "m3"
     },
     {
       "file": "rupashree_prakalpa.json",
@@ -97,7 +97,7 @@
       "official_source_url": "https://darjeeling.gov.in/rupashree/",
       "verification_status": "unverified",
       "last_verified": "2026-12-19",
-      "verified_by": "Saurabh Mishra (Member 3)"
+      "verified_by": "m3"
     },
     {
       "file": "sukanya_samriddhi_yojana.json",
@@ -109,7 +109,7 @@
       "official_source_url": "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=89",
       "verification_status": "unverified",
       "last_verified": "2026-12-19",
-      "verified_by": "Saurabh Mishra (Member 3)"
+      "verified_by": "m3"
     },
     {
       "file": "yuvasree_prakalpa.json",
@@ -121,8 +121,7 @@
       "official_source_url": "https://employmentbankwb.gov.in/yuvasree.php",
       "verification_status": "unverified",
       "last_verified": "2026-12-19",
-      "verified_by": "Saurabh Mishra (Member 3)"
+      "verified_by": "m3"
     }
-  ],
-  "verified_by": "m3"
+  ]
 }
