@@ -1,0 +1,404 @@
+{
+  "version": "1.0.0",
+  "description": "Canonical 41-field catalog for Haq Mera AI dynamic questionnaires and UI labels (M3)",
+  "fields": {
+    "age": {
+      "label": {
+        "en": "Age (years)",
+        "hi": "आयु (वर्ष)",
+        "bn": "বয়স (বছর)"
+      },
+      "value_type": "number",
+      "question_prompt": "What is your current age in years?",
+      "min": 0
+    },
+    "already_enrolled_apy": {
+      "label": {
+        "en": "Already enrolled in APY",
+        "hi": "पहले से APY में नामांकित",
+        "bn": "ইতিমধ্যে APY-তে নথিভুক্ত"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you already enrolled in Atal Pension Yojana (APY)?"
+    },
+    "already_enrolled_pmjjby_other_account": {
+      "label": {
+        "en": "Already enrolled in PMJJBY (other account)",
+        "hi": "किसी अन्य खाते में PMJJBY में नामांकित",
+        "bn": "অন্য অ্যাকাউন্টে PMJJBY-তে নথিভুক্ত"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you already enrolled in PMJJBY through another bank account?"
+    },
+    "already_enrolled_pmsby_other_account": {
+      "label": {
+        "en": "Already enrolled in PMSBY (other account)",
+        "hi": "किसी अन्य खाते में PMSBY में नामांकित",
+        "bn": "অন্য অ্যাকাউন্টে PMSBY-তে নথিভুক্ত"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you already enrolled in PMSBY through another bank account?"
+    },
+    "already_has_ssy_account": {
+      "label": {
+        "en": "Already has SSY account",
+        "hi": "पहले से SSY खाता है",
+        "bn": "ইতিমধ্যে SSY অ্যাকাউন্ট আছে"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Does the girl child already have a Sukanya Samriddhi Yojana (SSY) account?"
+    },
+    "annual_family_income": {
+      "label": {
+        "en": "Annual Family Income (INR)",
+        "hi": "वार्षिक पारिवारिक आय (INR)",
+        "bn": "বার্ষিক পারিবারিক আয় (INR)"
+      },
+      "value_type": "number",
+      "question_prompt": "What is your total annual family income in rupees?",
+      "min": 0
+    },
+    "consents_to_auto_debit": {
+      "label": {
+        "en": "Consents to auto-debit",
+        "hi": "ऑटो-डेबिट की सहमति",
+        "bn": "অটো-ডেবিটে সম্মতি"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Do you consent to auto-debit from your savings bank account?"
+    },
+    "constitutional_or_elected_office_holder": {
+      "label": {
+        "en": "Constitutional or elected office holder",
+        "hi": "संवैधानिक या निर्वाचित पदधारक",
+        "bn": "সাংবিধানিক বা নির্বাচিত পদাধিকারী"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Do you or any family member hold a constitutional or elected public office?"
+    },
+    "disability": {
+      "label": {
+        "en": "Person with disability",
+        "hi": "दिव्यांगजन",
+        "bn": "প্রতিবন্ধী ব্যক্তি"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Does the applicant have a recognized disability?"
+    },
+    "education_level": {
+      "label": {
+        "en": "Highest completed class/grade (numeric)",
+        "hi": "उच्चतम उत्तीर्ण कक्षा (संख्यात्मक)",
+        "bn": "সর্বোচ্চ উত্তীর্ণ শ্রেণি (সংখ্যায়)"
+      },
+      "value_type": "number",
+      "min": 0,
+      "question_prompt": "What is the highest school class/grade you have completed (e.g., 8, 10, 12)?"
+    },
+    "employment_bank_enrolled": {
+      "label": {
+        "en": "Enrolled in Employment Bank (WB)",
+        "hi": "एम्प्लॉयमेंट बैंक (WB) में पंजीकृत",
+        "bn": "এমপ্লয়মেন্ট ব্যাংকে (WB) নথিভুক্ত"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you registered with the West Bengal Employment Bank?"
+    },
+    "enrolled_in_cghs_echs_or_capf": {
+      "label": {
+        "en": "Enrolled in CGHS / ECHS / CAPF",
+        "hi": "CGHS / ECHS / CAPF में नामांकित",
+        "bn": "CGHS / ECHS / CAPF-এ নথিভুক্ত"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you enrolled in CGHS, ECHS, or CAPF health schemes?"
+    },
+    "family_member_receiving_pm_kisan": {
+      "label": {
+        "en": "Family member receiving PM-KISAN",
+        "hi": "परिवार का सदस्य PM-KISAN प्राप्त कर रहा है",
+        "bn": "পরিবারের সদস্য PM-KISAN পাচ্ছেন"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Is any other member of your family already receiving PM-KISAN benefits?"
+    },
+    "family_member_receiving_yuvasree": {
+      "label": {
+        "en": "Family member receiving Yuvasree",
+        "hi": "परिवार का सदस्य युवाश्री प्राप्त कर रहा है",
+        "bn": "পরিবারের সদস্য যুবশ্রী পাচ্ছেন"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Is any other member of your family already receiving Yuvasree assistance?"
+    },
+    "family_ssy_account_count": {
+      "label": {
+        "en": "Existing SSY accounts in family",
+        "hi": "परिवार में मौजूदा SSY खातों की संख्या",
+        "bn": "পরিবারে বিদ্যমান SSY অ্যাকাউন্টের সংখ্যা"
+      },
+      "value_type": "number",
+      "question_prompt": "How many Sukanya Samriddhi Yojana (SSY) accounts are currently open in your family?",
+      "min": 0
+    },
+    "first_marriage": {
+      "label": {
+        "en": "First marriage",
+        "hi": "पहला विवाह",
+        "bn": "প্রথম বিবাহ"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Is this the applicant's first marriage?"
+    },
+    "gender": {
+      "label": {
+        "en": "Gender",
+        "hi": "लिंग",
+        "bn": "লিঙ্গ"
+      },
+      "value_type": "enum",
+      "allowed_values": [
+        "female",
+        "male",
+        "other"
+      ],
+      "question_prompt": "What is your gender?"
+    },
+    "govt_employee_excluding_group_d": {
+      "label": {
+        "en": "Govt employee (excluding Group D)",
+        "hi": "सरकारी कर्मचारी (ग्रुप डी को छोड़कर)",
+        "bn": "সরকারি কর্মচারী (গ্রুপ ডি ব্যতীত)"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you or a family member a government employee (excluding Group D / Multi-Tasking Staff)?"
+    },
+    "govt_employee_or_pensioner": {
+      "label": {
+        "en": "Government employee or pensioner",
+        "hi": "सरकारी कर्मचारी या पेंशनभोगी",
+        "bn": "সরকারি কর্মচারী বা পেনশনভোগী"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you a permanent government employee or retired government pensioner?"
+    },
+    "groom_age": {
+      "label": {
+        "en": "Groom's age (years)",
+        "hi": "दूल्हे की आयु (वर्ष)",
+        "bn": "পাত্রের বয়স (বছর)"
+      },
+      "value_type": "number",
+      "question_prompt": "What is the groom's age in years?",
+      "min": 0
+    },
+    "has_participating_savings_account": {
+      "label": {
+        "en": "Has participating savings account",
+        "hi": "सहभागी बचत बैंक खाता है",
+        "bn": "অংশগ্রহণকারী সেভিংস ব্যাংক অ্যাকাউন্ট আছে"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Do you have a savings account with a participating bank or post office?"
+    },
+    "institutional_account_holder": {
+      "label": {
+        "en": "Institutional account holder",
+        "hi": "संस्थागत खाताधारक",
+        "bn": "প্রাতিষ্ঠানিক অ্যাকাউন্টধারী"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Is this bank account held by an institution rather than an individual?"
+    },
+    "institutional_landholder": {
+      "label": {
+        "en": "Institutional landholder",
+        "hi": "संस्थागत भूमिधारक",
+        "bn": "প্রাতিষ্ঠানিক জমির মালিক"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Is the agricultural land owned by an institution rather than a family?"
+    },
+    "is_asha_or_anganwadi_worker": {
+      "label": {
+        "en": "ASHA or Anganwadi worker",
+        "hi": "आशा या आंगनवाड़ी कार्यकर्ता",
+        "bn": "আশা বা অঙ্গনওয়াড়ি কর্মী"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you an ASHA worker, Anganwadi worker, or helper?"
+    },
+    "is_or_was_income_tax_payer": {
+      "label": {
+        "en": "Is or was an income tax payer",
+        "hi": "वर्तमान या पूर्व आयकर दाता",
+        "bn": "বর্তমান বা প্রাক্তন আয়করদাতা"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you currently or have you ever been an income tax payer?"
+    },
+    "is_pmjay_auto_included_category": {
+      "label": {
+        "en": "PM-JAY auto-included category",
+        "hi": "PM-JAY स्वतः शामिल श्रेणी",
+        "bn": "PM-JAY স্বয়ংক্রিয় অন্তর্ভুক্ত বিভাগ"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Do you belong to a PM-JAY auto-included deprivation or occupational category?"
+    },
+    "is_resident_indian_citizen": {
+      "label": {
+        "en": "Resident Indian citizen",
+        "hi": "निवासी भारतीय नागरिक",
+        "bn": "ভারতীয় নাগরিক (আবাসিক)"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you a resident citizen of India?"
+    },
+    "is_twin_or_triplet_birth_order": {
+      "label": {
+        "en": "Twin or triplet birth order",
+        "hi": "जुड़वाँ या तीन बच्चों में से एक",
+        "bn": "যমজ বা ত্রিযমজ সন্তান"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Was the child born as part of twins or triplets?"
+    },
+    "listed_in_secc_2011_or_pmjay": {
+      "label": {
+        "en": "Listed in SECC 2011 / PM-JAY",
+        "hi": "SECC 2011 / PM-JAY में सूचीबद्ध",
+        "bn": "SECC 2011 / PM-JAY তালিকায় অন্তর্ভুক্ত"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Is your family listed in the SECC 2011 or PM-JAY beneficiary database?"
+    },
+    "marital_status": {
+      "label": {
+        "en": "Marital status",
+        "hi": "वैवाहिक स्थिति",
+        "bn": "বৈবাহিক অবস্থা"
+      },
+      "value_type": "enum",
+      "allowed_values": [
+        "unmarried",
+        "married",
+        "widowed",
+        "divorced"
+      ],
+      "question_prompt": "What is your marital status?"
+    },
+    "monthly_pension_10k_or_more_excluding_group_d": {
+      "label": {
+        "en": "Monthly pension >= ₹10,000 (excl. Group D)",
+        "hi": "मासिक पेंशन >= ₹10,000 (ग्रुप डी छोड़कर)",
+        "bn": "মাসিক পেনশন >= ₹১০,০০০ (গ্রুপ ডি ব্যতীত)"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Do you receive a monthly pension of ₹10,000 or more (excluding Group D)?"
+    },
+    "occupation": {
+      "label": {
+        "en": "Occupation",
+        "hi": "व्यवसाय",
+        "bn": "পেশা"
+      },
+      "value_type": "enum",
+      "question_prompt": "What is your primary occupation?",
+      "allowed_values": [
+        "unemployed",
+        "student",
+        "farmer",
+        "salaried",
+        "self_employed",
+        "other"
+      ]
+    },
+    "opened_by_parent_or_legal_guardian": {
+      "label": {
+        "en": "Opened by parent or legal guardian",
+        "hi": "माता-पिता या कानूनी अभिभावक द्वारा खोला गया",
+        "bn": "পিতা-মাতা বা আইনগত অভিভাবক কর্তৃক খোলা"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Is the account being opened by a parent or legal guardian?"
+    },
+    "owns_cultivable_land": {
+      "label": {
+        "en": "Owns cultivable land",
+        "hi": "खेती योग्य भूमि का स्वामित्व",
+        "bn": "চাষযোগ্য জমির মালিকানা"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Does your family own cultivable agricultural land?"
+    },
+    "paid_income_tax_last_year": {
+      "label": {
+        "en": "Paid income tax last year",
+        "hi": "पिछले वर्ष आयकर चुकाया",
+        "bn": "গত বছর আয়কর দিয়েছেন"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Did you or any family member pay income tax in the last assessment year?"
+    },
+    "prior_govt_self_employment_assistance": {
+      "label": {
+        "en": "Received prior govt self-employment aid",
+        "hi": "पूर्व में सरकारी स्वरोजगार सहायता प्राप्त",
+        "bn": "পূর্বে সরকারি স্বনিযুক্তি সহায়তা প্রাপ্ত"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Have you previously received government financial assistance for self-employment?"
+    },
+    "registered_practicing_professional": {
+      "label": {
+        "en": "Registered practicing professional",
+        "hi": "पंजीकृत व्यवसायी पेशेवर",
+        "bn": "নিবন্ধিত পেশাদার"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you a registered practicing professional (e.g., doctor, engineer, lawyer, CA)?"
+    },
+    "residency_years": {
+      "label": {
+        "en": "Years residing in state",
+        "hi": "राज्य में निवास के वर्ष",
+        "bn": "রাজ্যে বসবাসের বছর"
+      },
+      "value_type": "number",
+      "question_prompt": "For how many years have you resided in your current state?",
+      "min": 0
+    },
+    "state": {
+      "label": {
+        "en": "State / UT",
+        "hi": "राज्य / केंद्र शासित प्रदेश",
+        "bn": "রাজ্য / কেন্দ্রশাসিত অঞ্চল"
+      },
+      "value_type": "enum",
+      "question_prompt": "Which state or union territory do you reside in?",
+      "allowed_values": [
+        "west_bengal",
+        "other"
+      ]
+    },
+    "student": {
+      "label": {
+        "en": "Currently a student",
+        "hi": "वर्तमान में छात्र",
+        "bn": "বর্তমানে শিক্ষার্থী"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Are you currently enrolled as a student in a recognized institution?"
+    },
+    "swasthya_sathi_enrolled": {
+      "label": {
+        "en": "Swasthya Sathi enrolled (WB)",
+        "hi": "स्वास्थ्य साथी नामांकित (WB)",
+        "bn": "স্বাস্থ্য সাথী নথিভুক্ত (WB)"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Is your family enrolled under West Bengal's Swasthya Sathi scheme?"
+    }
+  }
+}

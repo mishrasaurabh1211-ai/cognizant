@@ -8,7 +8,11 @@
     "bn": "উদাহরণ ছাত্র বৃত্তি",
     "hi": "उदाहरण छात्र छात्रवृत्ति"
   },
-  "aliases": ["example scholarship", "student grant", "demo scheme"],
+  "aliases": [
+    "example scholarship",
+    "student grant",
+    "demo scheme"
+  ],
   "benefits_summary": "Illustrative fictional benefit for contract and unit testing only.",
   "verification_status": "verified_for_test_only",
   "application_status": "open",
@@ -32,8 +36,13 @@
     ]
   },
   "documents": {
-    "mandatory": ["Student ID card", "Income certificate"],
-    "optional": ["Previous marksheet"]
+    "mandatory": [
+      "Student ID card",
+      "Income certificate"
+    ],
+    "optional": [
+      "Previous marksheet"
+    ]
   },
   "application_link": null,
   "offline_steps": [
@@ -57,5 +66,6 @@
       "section_or_page": "Section 2.3"
     }
   ],
-  "last_verified": null
+  "last_verified": null,
+  "verified_by": "m3"
 }

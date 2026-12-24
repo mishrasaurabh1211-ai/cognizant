@@ -1,0 +1,160 @@
+{
+  "suite_version": "1.0.1",
+  "description": "Synthetic citizen profiles aligned to exact data/schemes/*.json field names (Member 3 - Phase 4)",
+  "profiles": [
+    {
+      "id": "P01_wb_woman_eligible_lakshmir_bhandar",
+      "description": "Adult woman in West Bengal with Swasthya Sathi enrolled",
+      "profile": {
+        "state": "west_bengal",
+        "gender": "female",
+        "age": 32,
+        "swasthya_sathi_enrolled": true,
+        "category": "sc",
+        "govt_employee_or_pensioner": false
+      },
+      "expected": {
+        "lakshmir_bhandar_v1": "eligible"
+      }
+    },
+    {
+      "id": "P02_wb_woman_underage_lakshmir_bhandar",
+      "description": "Woman in West Bengal below minimum age 25",
+      "profile": {
+        "state": "west_bengal",
+        "gender": "female",
+        "age": 22,
+        "swasthya_sathi_enrolled": true,
+        "govt_employee_or_pensioner": false
+      },
+      "expected": {
+        "lakshmir_bhandar_v1": "not_eligible"
+      }
+    },
+    {
+      "id": "P03_wb_woman_unknown_swasthya_sathi",
+      "description": "Adult woman in WB with missing swasthya_sathi_enrolled (must be unknown, NOT not_eligible)",
+      "profile": {
+        "state": "west_bengal",
+        "gender": "female",
+        "age": 35,
+        "swasthya_sathi_enrolled": null
+      },
+      "expected": {
+        "lakshmir_bhandar_v1": "unknown"
+      }
+    },
+    {
+      "id": "P04_non_wb_woman_not_eligible_state",
+      "description": "Woman outside West Bengal fails WB state schemes",
+      "profile": {
+        "state": "maharashtra",
+        "gender": "female",
+        "age": 30,
+        "swasthya_sathi_enrolled": false,
+        "marital_status": "unmarried",
+        "first_marriage": true,
+        "residency_years": 0,
+        "annual_family_income": 100000,
+        "groom_age": 32
+      },
+      "expected": {
+        "lakshmir_bhandar_v1": "not_eligible",
+        "kanyashree_prakalpa_v1": "not_eligible",
+        "rupashree_prakalpa_v1": "not_eligible",
+        "yuvasree_prakalpa_v1": "not_eligible"
+      }
+    },
+    {
+      "id": "P05_central_pension_apy_eligible",
+      "description": "Indian citizen aged 28 eligible for Atal Pension Yojana",
+      "profile": {
+        "state": "west_bengal",
+        "gender": "male",
+        "age": 28,
+        "has_participating_savings_account": true,
+        "is_or_was_income_tax_payer": false,
+        "consents_to_auto_debit": true,
+        "already_enrolled_apy": false
+      },
+      "expected": {
+        "atal_pension_yojana_v1": "eligible"
+      }
+    },
+    {
+      "id": "P06_central_pension_apy_overage",
+      "description": "Citizen aged 45 exceeds Atal Pension Yojana maximum age 40",
+      "profile": {
+        "state": "west_bengal",
+        "gender": "male",
+        "age": 45,
+        "has_participating_savings_account": true,
+        "is_or_was_income_tax_payer": false
+      },
+      "expected": {
+        "atal_pension_yojana_v1": "not_eligible"
+      }
+    },
+    {
+      "id": "P07_central_farmer_pm_kisan_unknown_land",
+      "description": "Rural citizen with missing cultivable land ownership field",
+      "profile": {
+        "state": "west_bengal",
+        "gender": "male",
+        "age": 42,
+        "occupation": "farmer",
+        "owns_cultivable_land": null
+      },
+      "expected": {
+        "pm_kisan_v1": "unknown"
+      }
+    },
+    {
+      "id": "P08_central_insurance_pmsby_pmjjby_eligible",
+      "description": "Citizen aged 30 with bank account eligible for PMSBY and PMJJBY",
+      "profile": {
+        "state": "west_bengal",
+        "gender": "female",
+        "age": 30,
+        "has_participating_savings_account": true,
+        "institutional_account_holder": false,
+        "consents_to_auto_debit": true,
+        "already_enrolled_pmsby_other_account": false,
+        "already_enrolled_pmjjby_other_account": false
+      },
+      "expected": {
+        "pmsby_v1": "eligible",
+        "pmjjby_v1": "eligible"
+      }
+    },
+    {
+      "id": "P09_wb_student_kanyashree_age_check",
+      "description": "16-year-old unmarried girl student in West Bengal",
+      "profile": {
+        "state": "west_bengal",
+        "gender": "female",
+        "age": 16,
+        "marital_status": "unmarried",
+        "student": true,
+        "annual_family_income": 80000,
+        "disability": false
+      },
+      "expected": {
+        "kanyashree_prakalpa_v1": "eligible"
+      }
+    },
+    {
+      "id": "P10_wb_youth_yuvasree_unknown_employment",
+      "description": "24-year-old in WB with missing employment registration status",
+      "profile": {
+        "state": "west_bengal",
+        "gender": "male",
+        "age": 24,
+        "registered_employment_bank": null
+      },
+      "expected": {
+        "yuvasree_prakalpa_v1": "unknown"
+      }
+    }
+  ]
+}
