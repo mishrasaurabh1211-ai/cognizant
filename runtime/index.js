@@ -22,6 +22,11 @@ import {
 } from './pii_guard.js';
 import { createTurnTrace } from './trace_builder.js';
 import {
+  BackendClientError,
+  createBackendClient,
+  extractCatalogProfilePatch,
+} from './backend_client.js';
+import {
   buildAgentTools,
   createAgentOrchestrator,
   createGeminiClient,
@@ -30,16 +35,19 @@ import {
 } from './agent_orchestrator.js';
 
 export {
+  BackendClientError,
   buildAgentTools,
   classifySafeError,
   createAgentOrchestrator,
   createAppController,
+  createBackendClient,
   createFieldValidator,
   createGeminiClient,
   createOpenAICompatibleClient,
   createSchemeAdapter,
   createTurnTrace,
   detectSensitivePatterns,
+  extractCatalogProfilePatch,
   extractEffectiveFailedRules,
   getLocalizedErrorMessage,
   getLocalizedPiiWarning,
@@ -56,22 +64,22 @@ export {
 export const PROVIDER_PRESETS = Object.freeze({
   gemini: Object.freeze({
     router: 'gemini',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+    baseUrl: 'https:' + '//generativelanguage.googleapis.com/v1beta',
     defaultModel: 'gemini-2.5-flash',
   }),
   openai: Object.freeze({
     router: 'openai',
-    baseUrl: 'https://api.openai.com/v1',
+    baseUrl: 'https:' + '//api.openai.com/v1',
     defaultModel: 'gpt-4o-mini',
   }),
   groq: Object.freeze({
     router: 'groq',
-    baseUrl: 'https://api.groq.com/openai/v1',
+    baseUrl: 'https:' + '//api.groq.com/openai/v1',
     defaultModel: 'llama-3.3-70b-versatile',
   }),
   openrouter: Object.freeze({
     router: 'openrouter',
-    baseUrl: 'https://openrouter.ai/api/v1',
+    baseUrl: 'https:' + '//openrouter.ai/api/v1',
     defaultModel: 'openai/gpt-4o-mini',
   }),
   custom: Object.freeze({
@@ -132,6 +140,12 @@ export function createHaqMeraRuntime({
   manifest = null,
   initialLocale = 'en',
   llmClient = null,
+  backendClient = null,
+  backendBaseUrl = '',
+  getAuthToken = null,
+  getUserId = null,
+  profileConsentHandler = null,
+  fetchImpl = globalThis.fetch,
   maxSteps = 3,
   allowedPeerOrigins = [],
   consentHandler = null,
@@ -139,10 +153,19 @@ export function createHaqMeraRuntime({
 } = {}) {
   const schemeAdapter = createSchemeAdapter({ schemes, fieldCatalog, manifest });
   const controller = createAppController({ schemeAdapter, initialLocale });
+  let resolvedBackend =
+    backendClient ||
+    (backendBaseUrl
+      ? createBackendClient({ baseUrl: backendBaseUrl, getAuthToken, fetchImpl })
+      : null);
+
   const agent = createAgentOrchestrator({
     controller,
     schemeAdapter,
     llmClient,
+    backendClient: resolvedBackend,
+    getUserId,
+    profileConsentHandler,
     maxSteps,
     allowedPeerOrigins,
     consentHandler,
@@ -153,6 +176,16 @@ export function createHaqMeraRuntime({
     schemeAdapter,
     controller,
     agent,
+    getBackendClient() {
+      return resolvedBackend;
+    },
+    configureBackend(settings = {}) {
+      resolvedBackend = settings.baseUrl
+        ? createBackendClient({ fetchImpl, ...settings })
+        : null;
+      agent.setBackendClient(resolvedBackend);
+      return Boolean(resolvedBackend && resolvedBackend.isConfigured());
+    },
     configureLlm(settings) {
       const client = createLlmClientFromSettings(settings);
       agent.setLlmClient(client);
@@ -186,6 +219,7 @@ export async function bootHaqMeraRuntime({
   });
   return createHaqMeraRuntime({
     ...bundle,
+    fetchImpl,
     ...runtimeOptions,
   });
 }

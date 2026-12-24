@@ -84,11 +84,17 @@ test('agent-spec.json references existing files and declared M2 tools', () => {
   for (const src of spec.data_sources) {
     assert.equal(fs.existsSync(src), true, `Missing data_source: ${src}`);
   }
+  assert.equal(fs.existsSync(spec.runtime.backend_client), true);
+  assert.equal(Array.isArray(spec.agents) && spec.agents.length, 4);
   assert.deepEqual(spec.tools, [
     'website_update_profile',
     'website_get_eligibility_summary',
     'website_query_peer_origin',
+    'website_manage_profile',
+    'website_get_monitoring_updates',
   ]);
   assert.equal(spec.guardrails.no_pii_collection, true);
   assert.equal(spec.guardrails.deterministic_rules_only, true);
+  assert.equal(spec.guardrails.explicit_profile_consent, true);
+  assert.equal(spec.guardrails.verified_updates_only, true);
 });

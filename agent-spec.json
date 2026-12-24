@@ -1,13 +1,41 @@
 {
   "name": "haq-mera-ai-web-agent",
-  "version": "0.2.0",
-  "description": "Multilingual welfare scheme discovery and explainable preliminary eligibility agent powered by deterministic JSON rules.",
+  "version": "0.3.0",
+  "description": "Multilingual welfare scheme discovery, explainable deterministic eligibility, consent-gated user profile management, and verified government scheme monitoring agent network.",
   "languages": ["en", "hi", "bn"],
   "capabilities": [
     "scheme_discovery",
     "deterministic_eligibility_evaluation",
     "action_plan_generation",
-    "cross_agent_query"
+    "cross_agent_query",
+    "secure_user_profile_management",
+    "continuous_government_scheme_monitoring"
+  ],
+  "agents": [
+    {
+      "id": "scheme_discovery_agent",
+      "role": "Scheme Discovery Agent",
+      "description": "Searches the verified scheme registry and provides evidence-based scheme guidance.",
+      "tools": ["website_get_eligibility_summary"]
+    },
+    {
+      "id": "user_profile_management_agent",
+      "role": "User Profile Management Agent",
+      "description": "Creates, retrieves, updates, and deletes consented user profiles and notification preferences through controlled backend APIs.",
+      "tools": ["website_update_profile", "website_manage_profile"]
+    },
+    {
+      "id": "government_monitoring_agent",
+      "role": "Government Monitoring Agent",
+      "description": "Surfaces verified government scheme updates, version history, and proactive eligibility matches with official source attribution.",
+      "tools": ["website_get_monitoring_updates"]
+    },
+    {
+      "id": "eligibility_assessment_agent",
+      "role": "Eligibility Assessment Agent",
+      "description": "Evaluates deterministic AND/OR/NOT scheme rules returning eligible, not_eligible, or unknown without LLM fabrication.",
+      "tools": ["website_get_eligibility_summary", "website_query_peer_origin"]
+    }
   ],
   "data_sources": [
     "data/schemes/source_audit_manifest.json",
@@ -16,18 +44,28 @@
   "tools": [
     "website_update_profile",
     "website_get_eligibility_summary",
-    "website_query_peer_origin"
+    "website_query_peer_origin",
+    "website_manage_profile",
+    "website_get_monitoring_updates"
   ],
+  "backend_endpoints": {
+    "profiles": "/api/profiles",
+    "monitoring_updates": "/api/monitoring/updates",
+    "matching_results": "/api/matching/results"
+  },
   "guardrails": {
     "no_pii_collection": true,
     "deterministic_rules_only": true,
     "preliminary_disclaimer": true,
-    "explicit_peer_consent": true
+    "explicit_peer_consent": true,
+    "explicit_profile_consent": true,
+    "verified_updates_only": true
   },
   "runtime": {
     "type": "esm-browser",
     "entry": "runtime/index.js",
     "evaluator": "runtime/eligibility_engine.js",
+    "backend_client": "runtime/backend_client.js",
     "ui": "web/index.html"
   }
 }

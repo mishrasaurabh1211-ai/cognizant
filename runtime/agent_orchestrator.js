@@ -14,6 +14,7 @@ import {
   sanitizeUrlOrigin,
 } from './pii_guard.js';
 import { createTurnTrace } from './trace_builder.js';
+import { extractCatalogProfilePatch } from './backend_client.js';
 
 const SUPPORTED_LOCALES = new Set(['en', 'hi', 'bn']);
 const DEVANAGARI_RE = /[\u0900-\u097F]/;
@@ -104,6 +105,74 @@ export function buildAgentTools(validator) {
         required: ['originUrl', 'action', 'sharedFields'],
       },
     },
+    {
+      name: 'website_manage_profile',
+      description:
+        'Manage a persistent consent-based user profile via the authenticated FastAPI backend (create, retrieve, update, update_preferences, record_consent, delete). Always explain storage and obtain explicit consent_given=true before creating a persistent profile; if declined, continue statelessly.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: ['create', 'retrieve', 'update', 'update_preferences', 'record_consent', 'delete'],
+            description: 'Profile lifecycle operation to invoke on the controlled backend.',
+          },
+          consent_given: {
+            type: 'boolean',
+            description: 'Must be true only after the citizen explicitly consents to persistent profile storage.',
+          },
+          notification_opt_in: {
+            type: 'boolean',
+            description: 'Separate explicit opt-in for proactive scheme notifications.',
+          },
+          channel: {
+            type: 'string',
+            enum: ['web', 'sms', 'voice', 'email'],
+            description: 'Preferred notification channel.',
+          },
+          preferred_language: {
+            type: 'string',
+            enum: ['en', 'hi', 'bn'],
+            description: 'Preferred communication language.',
+          },
+          consent_type: {
+            type: 'string',
+            enum: ['profile_storage', 'notifications'],
+            description: 'Consent category when action is record_consent.',
+          },
+          granted: {
+            type: 'boolean',
+            description: 'Whether consent is granted or withdrawn when action is record_consent.',
+          },
+          areas_of_interest: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Optional welfare interest categories (e.g., education, agriculture, health).',
+          },
+        },
+        required: ['action'],
+      },
+    },
+    {
+      name: 'website_get_monitoring_updates',
+      description:
+        'Fetch verified government scheme updates, scheme version history, or personalized eligible match alerts from the continuous monitoring backend. Never present unverified scrapes as verified fact.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: {
+            type: 'string',
+            enum: ['list_updates', 'get_matches', 'get_history'],
+            description: 'Monitoring query operation.',
+          },
+          scheme_id: {
+            type: 'string',
+            description: 'Optional scheme_id filter (required when action is get_history).',
+          },
+        },
+        required: ['action'],
+      },
+    },
   ];
 }
 
@@ -130,6 +199,8 @@ function buildSystemPrompt({ replyLocale, uiLocale, stateSnapshot, priorityMissi
     '3. Treat missing fields as unknown / needs_more_info, never as ineligible.',
     '4. Always note that assessments are preliminary and do not claim unverified schemes are officially verified.',
     '5. When the user provides new anonymous eligibility facts, call website_update_profile first, then explain the updated deterministic results and ask concise follow-up questions for top missing fields.',
+    '6. Before saving a persistent profile via website_manage_profile, explain storage and ask for explicit consent. If the user declines, continue helping statelessly without storing anything.',
+    '7. When sharing proactive scheme updates via website_get_monitoring_updates, report only verified updates with their official source_url and last_verified date; never fabricate deadlines, benefits, or official approvals.',
     '',
     `Current evaluationVersion: ${stateSnapshot.evaluationVersion}`,
     `Current anonymous profile: ${JSON.stringify(stateSnapshot.profile)}`,
@@ -325,6 +396,9 @@ export function createAgentOrchestrator({
   controller,
   schemeAdapter,
   llmClient = null,
+  backendClient = null,
+  getUserId = null,
+  profileConsentHandler = null,
   maxSteps = 3,
   allowedPeerOrigins = [],
   consentHandler = null,
@@ -345,6 +419,7 @@ export function createAgentOrchestrator({
   );
 
   let activeClient = llmClient;
+  let activeBackendClient = backendClient;
   let conversationHistory = [];
   let traces = [];
   let turnCounter = 0;
@@ -375,6 +450,10 @@ export function createAgentOrchestrator({
 
   function clearLlmClient() {
     activeClient = null;
+  }
+
+  function setBackendClient(client) {
+    activeBackendClient = client || null;
   }
 
   function getConversationHistory() {
@@ -526,6 +605,271 @@ export function createAgentOrchestrator({
       });
       trace.recordToolCall('website_query_peer_origin', { ok: true });
       return { ok: true, origin, data: peerResponse };
+    }
+
+    if (tc.name === 'website_manage_profile') {
+      const action = typeof args.action === 'string' ? args.action.trim() : '';
+      if (!activeBackendClient || typeof activeBackendClient.isConfigured !== 'function' || !activeBackendClient.isConfigured()) {
+        trace.recordToolCall('website_manage_profile', { ok: false, action });
+        return { ok: false, code: 'backend_not_configured', statelessFallback: true };
+      }
+
+      const snap = controller.getState();
+      const resolveUserId = async () => {
+        const raw = typeof getUserId === 'function' ? await getUserId() : null;
+        return typeof raw === 'string' ? raw.trim() : String(raw ?? '').trim();
+      };
+
+      const buildPersistentPayload = (explicitConsent) => {
+        const p = snap.profile || {};
+        const payload = {
+          preferred_language:
+            typeof args.preferred_language === 'string' && SUPPORTED_LOCALES.has(args.preferred_language)
+              ? args.preferred_language
+              : snap.uiLocale || 'en',
+          consent_given: explicitConsent === true,
+          notification_opt_in: args.notification_opt_in === true,
+        };
+        if (typeof p.age === 'number') payload.age = p.age;
+        if (typeof p.state === 'string') payload.state = p.state;
+        if (typeof p.annual_family_income === 'number') {
+          payload.annual_family_income = p.annual_family_income;
+        }
+        if (typeof p.occupation === 'string') payload.occupation = p.occupation;
+        if (typeof p.education_level === 'number') payload.education_level = p.education_level;
+        if (Array.isArray(args.areas_of_interest)) {
+          payload.areas_of_interest = args.areas_of_interest
+            .filter((x) => typeof x === 'string' && x.trim())
+            .map((x) => sanitizeText(x.trim()).slice(0, 64))
+            .slice(0, 10);
+        }
+        return payload;
+      };
+
+      try {
+        if (action === 'create') {
+          let granted = args.consent_given === true;
+          if (granted && typeof profileConsentHandler === 'function') {
+            granted = Boolean(
+              await profileConsentHandler({
+                action: 'profile_storage',
+                sharedFields: Object.keys(snap.profile || {}),
+                signal,
+              })
+            );
+          }
+
+          trace.recordConsentDecision({
+            origin: 'haq-mera-backend',
+            action: 'profile_storage',
+            granted,
+            sharedFields: Object.keys(snap.profile || {}),
+          });
+
+          if (!granted || isTurnStale(turnSessionId, turnGeneration, signal)) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, code: 'consent_denied', statelessFallback: true };
+          }
+
+          const created = await activeBackendClient.createProfile(buildPersistentPayload(true), {
+            signal,
+          });
+          trace.recordToolCall('website_manage_profile', { ok: true, action });
+          return {
+            ok: true,
+            action,
+            consent_given: true,
+            preferred_language: created?.preferred_language || snap.uiLocale,
+            updated_at: created?.updated_at || null,
+          };
+        }
+
+        const userId = await resolveUserId();
+        if (!userId) {
+          trace.recordToolCall('website_manage_profile', { ok: false, action });
+          return { ok: false, code: 'authentication_required' };
+        }
+
+        if (action === 'retrieve') {
+          const stored = await activeBackendClient.getProfile(userId, { signal });
+          if (isTurnStale(turnSessionId, turnGeneration, signal)) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, code: 'stale_turn' };
+          }
+
+          const { patch, preferredLanguage } = extractCatalogProfilePatch(stored, validator);
+          let patchRes = { updatedFields: [], evaluationVersion: snap.evaluationVersion };
+          if (Object.keys(patch).length > 0) {
+            patchRes = controller.patchProfile(patch, {
+              source: 'agent',
+              expectedSessionId: turnSessionId,
+              expectedConversationGeneration: turnGeneration,
+            });
+            trace.setEvaluationVersion(patchRes.evaluationVersion);
+          }
+          if (preferredLanguage && preferredLanguage !== controller.getState().uiLocale) {
+            controller.setLocale(preferredLanguage);
+          }
+
+          trace.recordToolCall('website_manage_profile', {
+            ok: true,
+            action,
+            updatedFields: patchRes.updatedFields,
+            evaluationVersion: patchRes.evaluationVersion,
+          });
+          return {
+            ok: true,
+            action,
+            hydratedFields: patchRes.updatedFields,
+            preferred_language: preferredLanguage || controller.getState().uiLocale,
+            consent_given: stored?.consent_given === true,
+            notification_opt_in: stored?.notification_opt_in === true,
+            evaluationVersion: patchRes.evaluationVersion,
+          };
+        }
+
+        if (action === 'update') {
+          const updated = await activeBackendClient.updateProfile(
+            userId,
+            buildPersistentPayload(args.consent_given !== false),
+            { signal }
+          );
+          trace.recordToolCall('website_manage_profile', { ok: true, action });
+          return {
+            ok: true,
+            action,
+            updated_at: updated?.updated_at || null,
+          };
+        }
+
+        if (action === 'update_preferences') {
+          const prefPayload = {
+            opt_in: args.notification_opt_in === true,
+            channel: typeof args.channel === 'string' ? args.channel : 'web',
+            preferred_language:
+              typeof args.preferred_language === 'string' && SUPPORTED_LOCALES.has(args.preferred_language)
+                ? args.preferred_language
+                : snap.uiLocale || 'en',
+          };
+          trace.recordConsentDecision({
+            origin: 'haq-mera-backend',
+            action: 'notifications',
+            granted: prefPayload.opt_in,
+            sharedFields: ['preferred_language'],
+          });
+          await activeBackendClient.updatePreferences(userId, prefPayload, { signal });
+          trace.recordToolCall('website_manage_profile', { ok: true, action });
+          return { ok: true, action, preferences: prefPayload };
+        }
+
+        if (action === 'record_consent') {
+          const consentType =
+            args.consent_type === 'notifications' ? 'notifications' : 'profile_storage';
+          const granted = args.granted === true;
+          trace.recordConsentDecision({
+            origin: 'haq-mera-backend',
+            action: consentType,
+            granted,
+            sharedFields: [],
+          });
+          await activeBackendClient.recordConsent(
+            userId,
+            { consent_type: consentType, granted, policy_version: '1.0' },
+            { signal }
+          );
+          trace.recordToolCall('website_manage_profile', { ok: true, action });
+          return { ok: true, action, consent_type: consentType, granted };
+        }
+
+        if (action === 'delete') {
+          await activeBackendClient.deleteProfile(userId, { signal });
+          trace.recordToolCall('website_manage_profile', { ok: true, action });
+          return { ok: true, action, deleted: true };
+        }
+
+        trace.recordToolCall('website_manage_profile', { ok: false, action });
+        return { ok: false, code: 'unsupported_profile_action' };
+      } catch (err) {
+        trace.recordToolCall('website_manage_profile', { ok: false, action });
+        return { ok: false, code: err?.code || 'profile_backend_error' };
+      }
+    }
+
+    if (tc.name === 'website_get_monitoring_updates') {
+      const action = typeof args.action === 'string' ? args.action.trim() : 'list_updates';
+      if (!activeBackendClient || typeof activeBackendClient.isConfigured !== 'function' || !activeBackendClient.isConfigured()) {
+        trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
+        return { ok: false, code: 'backend_not_configured' };
+      }
+
+      try {
+        if (action === 'list_updates') {
+          const updates = await activeBackendClient.getMonitoringUpdates({
+            verifiedOnly: true,
+            schemeId: typeof args.scheme_id === 'string' ? args.scheme_id : '',
+            signal,
+          });
+          trace.recordToolCall('website_get_monitoring_updates', { ok: true, action });
+          return {
+            ok: true,
+            action,
+            updates: updates.map((u) => ({
+              scheme_id: u.scheme_id,
+              change_type: u.change_type || 'general_update',
+              version: u.version ?? null,
+              verification_status: u.verification_status,
+              source_url: u.source_url || null,
+              last_verified: u.last_verified || null,
+              localized_summary:
+                (u.localized_summary && (u.localized_summary[replyLocale] || u.localized_summary.en)) ||
+                null,
+            })),
+          };
+        }
+
+        if (action === 'get_matches') {
+          const rawUid = typeof getUserId === 'function' ? await getUserId() : '';
+          const userId = typeof rawUid === 'string' ? rawUid.trim() : String(rawUid ?? '').trim();
+          if (!userId) {
+            trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
+            return { ok: false, code: 'authentication_required' };
+          }
+          const results = await activeBackendClient.getMatchingResults({ userId, signal });
+          trace.recordToolCall('website_get_monitoring_updates', { ok: true, action });
+          return {
+            ok: true,
+            action,
+            matches: results
+              .filter((r) => r && r.status === 'eligible')
+              .map((r) => ({
+                scheme_id: r.scheme_id,
+                status: r.status,
+                source_url: r.source_url || null,
+                last_verified: r.last_verified || null,
+                verified_by: r.verified_by || 'm3',
+                matched_rules: r.matched_rules || [],
+                action_plan: r.action_plan || null,
+              })),
+          };
+        }
+
+        if (action === 'get_history') {
+          const schemeId = typeof args.scheme_id === 'string' ? args.scheme_id.trim() : '';
+          if (!schemeId) {
+            trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
+            return { ok: false, code: 'missing_scheme_id' };
+          }
+          const history = await activeBackendClient.getSchemeHistory(schemeId, { signal });
+          trace.recordToolCall('website_get_monitoring_updates', { ok: true, action });
+          return { ok: true, action, scheme_id: schemeId, history };
+        }
+
+        trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
+        return { ok: false, code: 'unsupported_monitoring_action' };
+      } catch (err) {
+        trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
+        return { ok: false, code: err?.code || 'monitoring_backend_error' };
+      }
     }
 
     trace.recordToolCall(tc.name || 'unknown_tool', { ok: false });
@@ -806,6 +1150,7 @@ export function createAgentOrchestrator({
     sendMessage,
     setLlmClient,
     clearLlmClient,
+    setBackendClient,
     getConversationHistory,
     getTraces,
     subscribeTraces,
