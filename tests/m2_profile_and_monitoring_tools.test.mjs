@@ -228,3 +228,101 @@ test('profile and monitoring tools degrade gracefully when backend is not config
   assert.equal(res.ok, true);
   rt.destroy();
 });
+
+test('website_manage_profile create fails closed when profileConsentHandler is absent even if model passes consent_given=true', async () => {
+  let backendCalled = false;
+  const backendClient = createBackendClient({
+    baseUrl: TEST_API,
+    fetchImpl: async () => {
+      backendCalled = true;
+      return makeJsonResponse({ updated_at: '2026-12-24T12:00:00Z' }, 201);
+    },
+  });
+
+  const rt = await bootHaqMeraRuntime({
+    fetchImpl: createLocalFetch(),
+    backendClient,
+    llmClient: createScriptedLlm([
+      {
+        text: '',
+        toolCalls: [
+          {
+            id: 'tc1',
+            name: 'website_manage_profile',
+            arguments: { action: 'create', consent_given: true },
+          },
+        ],
+      },
+      (messages) => {
+        const parsed = JSON.parse(messages.find((m) => m.role === 'tool').content);
+        assert.equal(parsed.ok, false);
+        assert.equal(parsed.code, 'consent_handler_required');
+        assert.equal(parsed.statelessFallback, true);
+        return { text: 'Continuing without saving a profile.', toolCalls: [] };
+      },
+    ]),
+  });
+
+  const res = await rt.agent.sendMessage('Show me available schemes');
+  assert.equal(res.ok, true);
+  assert.equal(backendCalled, false);
+  assert.equal(res.trace.consentDecisions.length, 1);
+  assert.equal(res.trace.consentDecisions[0].granted, false);
+  rt.destroy();
+});
+
+test('website_manage_profile retrieve refuses hydration and leaves session unchanged when consent_given is false', async () => {
+  const backendClient = createBackendClient({
+    baseUrl: TEST_API,
+    getAuthToken: () => 'jwt-token-revoked',
+    fetchImpl: async (url) => {
+      assert.equal(url, `${TEST_API}/api/profiles/user-revoked`);
+      return makeJsonResponse({
+        user_id: 'user-revoked',
+        age: 41,
+        state: 'west_bengal',
+        preferred_language: 'hi',
+        consent_given: false,
+        notification_opt_in: false,
+      });
+    },
+  });
+
+  const rt = await bootHaqMeraRuntime({
+    fetchImpl: createLocalFetch(),
+    initialLocale: 'en',
+    backendClient,
+    getUserId: () => 'user-revoked',
+    llmClient: createScriptedLlm([
+      {
+        text: '',
+        toolCalls: [
+          {
+            id: 'tc1',
+            name: 'website_manage_profile',
+            arguments: { action: 'retrieve' },
+          },
+        ],
+      },
+      (messages) => {
+        const parsed = JSON.parse(messages.find((m) => m.role === 'tool').content);
+        assert.equal(parsed.ok, false);
+        assert.equal(parsed.code, 'consent_required');
+        assert.equal(parsed.consent_given, false);
+        assert.equal(parsed.statelessFallback, true);
+        return { text: 'Profile storage consent is not active; continuing statelessly.', toolCalls: [] };
+      },
+    ]),
+  });
+
+  const res = await rt.agent.sendMessage('Load my saved profile');
+  assert.equal(res.ok, true);
+  const state = rt.controller.getState();
+  assert.deepEqual(state.profile, {});
+  assert.equal(state.uiLocale, 'en');
+  assert.equal(state.evaluationVersion, 0);
+  assert.equal(res.trace.consentDecisions.length, 1);
+  assert.equal(res.trace.consentDecisions[0].granted, false);
+  assert.ok(!JSON.stringify(res.trace).includes('41'));
+  rt.destroy();
+});

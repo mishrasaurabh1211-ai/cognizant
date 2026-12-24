@@ -648,12 +648,15 @@ export function createAgentOrchestrator({
 
       try {
         if (action === 'create') {
-          let granted = args.consent_given === true;
-          if (granted && typeof profileConsentHandler === 'function') {
+          const sharedFields = Object.keys(snap.profile || {});
+          const hasTrustedConsentHandler = typeof profileConsentHandler === 'function';
+          let granted = false;
+
+          if (args.consent_given === true && hasTrustedConsentHandler) {
             granted = Boolean(
               await profileConsentHandler({
                 action: 'profile_storage',
-                sharedFields: Object.keys(snap.profile || {}),
+                sharedFields,
                 signal,
               })
             );
@@ -663,12 +666,16 @@ export function createAgentOrchestrator({
             origin: 'haq-mera-backend',
             action: 'profile_storage',
             granted,
-            sharedFields: Object.keys(snap.profile || {}),
+            sharedFields,
           });
 
           if (!granted || isTurnStale(turnSessionId, turnGeneration, signal)) {
+            const code =
+              args.consent_given === true && !hasTrustedConsentHandler
+                ? 'consent_handler_required'
+                : 'consent_denied';
             trace.recordToolCall('website_manage_profile', { ok: false, action });
-            return { ok: false, code: 'consent_denied', statelessFallback: true };
+            return { ok: false, code, statelessFallback: true };
           }
 
           const created = await activeBackendClient.createProfile(buildPersistentPayload(true), {
@@ -695,6 +702,23 @@ export function createAgentOrchestrator({
           if (isTurnStale(turnSessionId, turnGeneration, signal)) {
             trace.recordToolCall('website_manage_profile', { ok: false, action });
             return { ok: false, code: 'stale_turn' };
+          }
+
+          if (stored?.consent_given !== true) {
+            trace.recordConsentDecision({
+              origin: 'haq-mera-backend',
+              action: 'profile_storage',
+              granted: false,
+              sharedFields: [],
+            });
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return {
+              ok: false,
+              action,
+              code: 'consent_required',
+              consent_given: false,
+              statelessFallback: true,
+            };
           }
 
           const { patch, preferredLanguage } = extractCatalogProfilePatch(stored, validator);
