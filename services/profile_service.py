@@ -1,5 +1,6 @@
 import os
-from datetime import datetime, timezone
+from datetime import datetime
+from decimal import Decimal, timezone
 from typing import Any, Dict, List, Literal, Optional
 from uuid import UUID
 
@@ -33,15 +34,15 @@ class ProfileInput(BaseModel):
     age: Optional[int] = Field(default=None, ge=0, le=120)
     state: Optional[str] = Field(default=None, max_length=64)
     district: Optional[str] = Field(default=None, max_length=128)
-    annual_family_income: Optional[float] = Field(default=None, ge=0)
+    annual_family_income: Optional[Decimal] = Field(default=None, ge=0)
     occupation: Optional[str] = Field(default=None, max_length=64)
-    education_level: Optional[str] = Field(default=None, max_length=64)
+    education_level: Optional[int] = Field(default=None, ge=0)
     areas_of_interest: List[str] = Field(default_factory=list)
     preferred_language: Literal["en", "hi", "bn"] = "en"
     consent_given: bool = False
     notification_opt_in: bool = False
 
-    @field_validator("state", "district", "occupation", "education_level", mode="before")
+    @field_validator("state", "district", "occupation", mode="before")
     @classmethod
     def normalize_blank_to_none(cls, v: Any) -> Optional[str]:
         if isinstance(v, str) and not v.strip():
@@ -66,9 +67,9 @@ class ProfileOutput(BaseModel):
     age: Optional[int] = None
     state: Optional[str] = None
     district: Optional[str] = None
-    annual_family_income: Optional[float] = None
+    annual_family_income: Optional[Decimal] = None
     occupation: Optional[str] = None
-    education_level: Optional[str] = None
+    education_level: Optional[int] = None
     areas_of_interest: List[str] = Field(default_factory=list)
     preferred_language: Literal["en", "hi", "bn"] = "en"
     consent_given: bool
@@ -108,13 +109,13 @@ def prepare_profile_for_storage(user_id: UUID, payload: ProfileInput) -> Dict[st
 
 
 def serialize_profile_from_db(row: Dict[str, Any], consent_given: bool, notification_opt_in: bool) -> ProfileOutput:
-    """Decrypts stored PII and returns the clean ProfileOutput contract."""
+    """Decrypts stored PII only when storage consent is active and returns ProfileOutput."""
     return ProfileOutput(
         user_id=UUID(str(row["user_id"])),
         age=row.get("age"),
         state=row.get("state"),
-        district=decrypt_field(row.get("district_encrypted")),
-        annual_family_income=float(row["annual_family_income"]) if row.get("annual_family_income") is not None else None,
+        district=decrypt_field(row.get("district_encrypted")) if consent_given is True else None,
+        annual_family_income=Decimal(str(row["annual_family_income"])) if row.get("annual_family_income") is not None else None,
         occupation=row.get("occupation"),
         education_level=row.get("education_level"),
         areas_of_interest=row.get("areas_of_interest") or [],
@@ -129,6 +130,9 @@ def build_eligibility_input(profile: ProfileOutput) -> Dict[str, Any]:
     """
     Maps a validated ProfileOutput directly into the evaluateScheme() input contract.
     Missing fields remain None -> evaluated as 'unknown'.
+    Note: Returns eligibility attributes only. Outer metadata fields
+    (user_id, consent_given, notification_opt_in) remain on ProfileOutput
+    for the monitoring matcher wrapper.
     """
     return {
         "age": profile.age,

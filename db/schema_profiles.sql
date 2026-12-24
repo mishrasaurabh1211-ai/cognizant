@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     district_encrypted BYTEA,              -- Fernet-encrypted PII
     annual_family_income NUMERIC(14, 2) CHECK (annual_family_income IS NULL OR annual_family_income >= 0),
     occupation VARCHAR(64),
-    education_level VARCHAR(64),
+    education_level INTEGER CHECK (education_level IS NULL OR education_level >= 0),
     areas_of_interest TEXT[] DEFAULT '{}',
     preferred_language VARCHAR(8) NOT NULL DEFAULT 'en' CHECK (preferred_language IN ('en', 'hi', 'bn')),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
