@@ -108,7 +108,7 @@ export function buildAgentTools(validator) {
     {
       name: 'website_manage_profile',
       description:
-        'Manage a persistent consent-based user profile via the authenticated FastAPI backend (create, retrieve, update, update_preferences, record_consent, delete). Always explain storage and obtain explicit consent_given=true before creating a persistent profile; if declined, continue statelessly.',
+        'Manage a persistent consent-based user profile via the authenticated FastAPI backend (create, retrieve, update, update_preferences, record_consent, delete). Ordinary updates modify profile fields only and never alter consent or notification preferences. Create, delete, consent changes, and notification preference updates all require explicit trusted UI confirmation.',
       parameters: {
         type: 'object',
         properties: {
@@ -609,27 +609,26 @@ export function createAgentOrchestrator({
 
     if (tc.name === 'website_manage_profile') {
       const action = typeof args.action === 'string' ? args.action.trim() : '';
-      if (!activeBackendClient || typeof activeBackendClient.isConfigured !== 'function' || !activeBackendClient.isConfigured()) {
+      if (
+        !activeBackendClient ||
+        typeof activeBackendClient.isConfigured !== 'function' ||
+        !activeBackendClient.isConfigured()
+      ) {
         trace.recordToolCall('website_manage_profile', { ok: false, action });
         return { ok: false, code: 'backend_not_configured', statelessFallback: true };
       }
 
       const snap = controller.getState();
+      const allowedChannels = new Set(['web', 'sms', 'voice', 'email']);
       const resolveUserId = async () => {
         const raw = typeof getUserId === 'function' ? await getUserId() : null;
         return typeof raw === 'string' ? raw.trim() : String(raw ?? '').trim();
       };
 
-      const buildPersistentPayload = (explicitConsent) => {
+      // Editable profile fields ONLY — strictly omits consent_given and notification_opt_in
+      const buildEditableProfilePayload = () => {
         const p = snap.profile || {};
-        const payload = {
-          preferred_language:
-            typeof args.preferred_language === 'string' && SUPPORTED_LOCALES.has(args.preferred_language)
-              ? args.preferred_language
-              : snap.uiLocale || 'en',
-          consent_given: explicitConsent === true,
-          notification_opt_in: args.notification_opt_in === true,
-        };
+        const payload = {};
         if (typeof p.age === 'number') payload.age = p.age;
         if (typeof p.state === 'string') payload.state = p.state;
         if (typeof p.annual_family_income === 'number') {
@@ -643,44 +642,121 @@ export function createAgentOrchestrator({
             .map((x) => sanitizeText(x.trim()).slice(0, 64))
             .slice(0, 10);
         }
+        if (
+          typeof args.preferred_language === 'string' &&
+          SUPPORTED_LOCALES.has(args.preferred_language)
+        ) {
+          payload.preferred_language = args.preferred_language;
+        }
         return payload;
+      };
+
+      const confirmTrustedAction = async ({
+        consentAction,
+        toolAction,
+        payload,
+        sharedFields = [],
+      }) => {
+        if (typeof profileConsentHandler !== 'function') {
+          trace.recordConsentDecision({
+            origin: 'haq-mera-backend',
+            action: consentAction,
+            granted: false,
+            sharedFields,
+          });
+          return { ok: false, code: 'consent_handler_required', statelessFallback: true };
+        }
+
+        let decision;
+        try {
+          decision = await profileConsentHandler({
+            action: consentAction,
+            toolAction,
+            payload: Object.freeze({ ...payload }),
+            sharedFields: [...sharedFields],
+            signal,
+          });
+        } catch {
+          trace.recordConsentDecision({
+            origin: 'haq-mera-backend',
+            action: consentAction,
+            granted: false,
+            sharedFields,
+          });
+          return { ok: false, code: 'consent_confirmation_failed', statelessFallback: true };
+        }
+
+        if (isTurnStale(turnSessionId, turnGeneration, signal)) {
+          trace.recordConsentDecision({
+            origin: 'haq-mera-backend',
+            action: consentAction,
+            granted: false,
+            sharedFields,
+          });
+          return { ok: false, code: 'stale_turn', stale: true, statelessFallback: true };
+        }
+
+        if (decision !== true) {
+          trace.recordConsentDecision({
+            origin: 'haq-mera-backend',
+            action: consentAction,
+            granted: false,
+            sharedFields,
+          });
+          return {
+            ok: false,
+            code: decision === false ? 'consent_denied' : 'invalid_consent_confirmation',
+            statelessFallback: true,
+          };
+        }
+
+        trace.recordConsentDecision({
+          origin: 'haq-mera-backend',
+          action: consentAction,
+          granted: true,
+          sharedFields,
+        });
+        return { ok: true };
       };
 
       try {
         if (action === 'create') {
           const sharedFields = Object.keys(snap.profile || {});
-          const hasTrustedConsentHandler = typeof profileConsentHandler === 'function';
-          let granted = false;
-
-          if (args.consent_given === true && hasTrustedConsentHandler) {
-            granted = Boolean(
-              await profileConsentHandler({
-                action: 'profile_storage',
-                sharedFields,
-                signal,
-              })
-            );
+          if (args.consent_given !== true) {
+            trace.recordConsentDecision({
+              origin: 'haq-mera-backend',
+              action: 'profile_storage',
+              granted: false,
+              sharedFields,
+            });
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, action, code: 'consent_denied', statelessFallback: true };
           }
 
-          trace.recordConsentDecision({
-            origin: 'haq-mera-backend',
-            action: 'profile_storage',
-            granted,
+          // Separate notification consent is required via dedicated endpoints; never opt in during create
+          const createPayload = {
+            ...buildEditableProfilePayload(),
+            preferred_language:
+              typeof args.preferred_language === 'string' &&
+              SUPPORTED_LOCALES.has(args.preferred_language)
+                ? args.preferred_language
+                : snap.uiLocale || 'en',
+            consent_given: true,
+            notification_opt_in: false,
+          };
+
+          const confirmation = await confirmTrustedAction({
+            consentAction: 'profile_storage',
+            toolAction: 'create',
+            payload: createPayload,
             sharedFields,
           });
-
-          if (!granted || isTurnStale(turnSessionId, turnGeneration, signal)) {
-            const code =
-              args.consent_given === true && !hasTrustedConsentHandler
-                ? 'consent_handler_required'
-                : 'consent_denied';
+          if (!confirmation.ok) {
             trace.recordToolCall('website_manage_profile', { ok: false, action });
-            return { ok: false, code, statelessFallback: true };
+            return { ...confirmation, action };
           }
 
-          const created = await activeBackendClient.createProfile(buildPersistentPayload(true), {
-            signal,
-          });
+          const created = await activeBackendClient.createProfile(createPayload, { signal });
           trace.recordToolCall('website_manage_profile', { ok: true, action });
           return {
             ok: true,
@@ -691,17 +767,17 @@ export function createAgentOrchestrator({
           };
         }
 
-        const userId = await resolveUserId();
-        if (!userId) {
-          trace.recordToolCall('website_manage_profile', { ok: false, action });
-          return { ok: false, code: 'authentication_required' };
-        }
-
         if (action === 'retrieve') {
+          const userId = await resolveUserId();
+          if (!userId) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, action, code: 'authentication_required' };
+          }
+
           const stored = await activeBackendClient.getProfile(userId, { signal });
           if (isTurnStale(turnSessionId, turnGeneration, signal)) {
             trace.recordToolCall('website_manage_profile', { ok: false, action });
-            return { ok: false, code: 'stale_turn' };
+            return { ok: false, action, code: 'stale_turn', stale: true };
           }
 
           if (stored?.consent_given !== true) {
@@ -746,76 +822,187 @@ export function createAgentOrchestrator({
             action,
             hydratedFields: patchRes.updatedFields,
             preferred_language: preferredLanguage || controller.getState().uiLocale,
-            consent_given: stored?.consent_given === true,
+            consent_given: true,
             notification_opt_in: stored?.notification_opt_in === true,
             evaluationVersion: patchRes.evaluationVersion,
           };
         }
 
         if (action === 'update') {
-          const updated = await activeBackendClient.updateProfile(
-            userId,
-            buildPersistentPayload(args.consent_given !== false),
-            { signal }
-          );
+          const userId = await resolveUserId();
+          if (!userId) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, action, code: 'authentication_required' };
+          }
+          if (isTurnStale(turnSessionId, turnGeneration, signal)) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, action, code: 'stale_turn', stale: true };
+          }
+
+          const updatePayload = buildEditableProfilePayload();
+          const updated = await activeBackendClient.updateProfile(userId, updatePayload, {
+            signal,
+          });
           trace.recordToolCall('website_manage_profile', { ok: true, action });
           return {
             ok: true,
             action,
+            updatedFields: Object.keys(updatePayload),
             updated_at: updated?.updated_at || null,
           };
         }
 
         if (action === 'update_preferences') {
+          if (typeof args.notification_opt_in !== 'boolean') {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, action, code: 'validation_error' };
+          }
+          const channel = typeof args.channel === 'string' ? args.channel.trim() : 'web';
+          if (!allowedChannels.has(channel)) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, action, code: 'validation_error' };
+          }
           const prefPayload = {
-            opt_in: args.notification_opt_in === true,
-            channel: typeof args.channel === 'string' ? args.channel : 'web',
+            opt_in: args.notification_opt_in,
+            channel,
             preferred_language:
-              typeof args.preferred_language === 'string' && SUPPORTED_LOCALES.has(args.preferred_language)
+              typeof args.preferred_language === 'string' &&
+              SUPPORTED_LOCALES.has(args.preferred_language)
                 ? args.preferred_language
                 : snap.uiLocale || 'en',
           };
-          trace.recordConsentDecision({
-            origin: 'haq-mera-backend',
-            action: 'notifications',
-            granted: prefPayload.opt_in,
+
+          if (typeof profileConsentHandler !== 'function') {
+            const fail = await confirmTrustedAction({
+              consentAction: 'update_preferences',
+              toolAction: 'update_preferences',
+              payload: prefPayload,
+              sharedFields: ['preferred_language'],
+            });
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...fail, action };
+          }
+
+          const userId = await resolveUserId();
+          if (!userId) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, action, code: 'authentication_required' };
+          }
+
+          const confirmation = await confirmTrustedAction({
+            consentAction: 'update_preferences',
+            toolAction: 'update_preferences',
+            payload: prefPayload,
             sharedFields: ['preferred_language'],
           });
+          if (!confirmation.ok) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...confirmation, action };
+          }
+
           await activeBackendClient.updatePreferences(userId, prefPayload, { signal });
           trace.recordToolCall('website_manage_profile', { ok: true, action });
           return { ok: true, action, preferences: prefPayload };
         }
 
         if (action === 'record_consent') {
-          const consentType =
-            args.consent_type === 'notifications' ? 'notifications' : 'profile_storage';
-          const granted = args.granted === true;
-          trace.recordConsentDecision({
-            origin: 'haq-mera-backend',
-            action: consentType,
-            granted,
+          if (
+            args.consent_type !== 'profile_storage' &&
+            args.consent_type !== 'notifications'
+          ) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, action, code: 'validation_error' };
+          }
+          if (typeof args.granted !== 'boolean') {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, action, code: 'validation_error' };
+          }
+
+          const consentPayload = {
+            consent_type: args.consent_type,
+            granted: args.granted,
+            policy_version: '1.0',
+          };
+
+          if (typeof profileConsentHandler !== 'function') {
+            const fail = await confirmTrustedAction({
+              consentAction: 'record_consent',
+              toolAction: 'record_consent',
+              payload: consentPayload,
+              sharedFields: [],
+            });
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...fail, action };
+          }
+
+          const userId = await resolveUserId();
+          if (!userId) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, action, code: 'authentication_required' };
+          }
+
+          const confirmation = await confirmTrustedAction({
+            consentAction: 'record_consent',
+            toolAction: 'record_consent',
+            payload: consentPayload,
             sharedFields: [],
           });
-          await activeBackendClient.recordConsent(
-            userId,
-            { consent_type: consentType, granted, policy_version: '1.0' },
-            { signal }
-          );
+          if (!confirmation.ok) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...confirmation, action };
+          }
+
+          await activeBackendClient.recordConsent(userId, consentPayload, { signal });
           trace.recordToolCall('website_manage_profile', { ok: true, action });
-          return { ok: true, action, consent_type: consentType, granted };
+          return {
+            ok: true,
+            action,
+            consent_type: consentPayload.consent_type,
+            granted: consentPayload.granted,
+          };
         }
 
         if (action === 'delete') {
+          const deletePayload = { action: 'delete', permanent: true };
+
+          if (typeof profileConsentHandler !== 'function') {
+            const fail = await confirmTrustedAction({
+              consentAction: 'delete_profile',
+              toolAction: 'delete',
+              payload: deletePayload,
+              sharedFields: [],
+            });
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...fail, action };
+          }
+
+          const userId = await resolveUserId();
+          if (!userId) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ok: false, action, code: 'authentication_required' };
+          }
+
+          const confirmation = await confirmTrustedAction({
+            consentAction: 'delete_profile',
+            toolAction: 'delete',
+            payload: deletePayload,
+            sharedFields: [],
+          });
+          if (!confirmation.ok) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...confirmation, action };
+          }
+
           await activeBackendClient.deleteProfile(userId, { signal });
           trace.recordToolCall('website_manage_profile', { ok: true, action });
           return { ok: true, action, deleted: true };
         }
 
         trace.recordToolCall('website_manage_profile', { ok: false, action });
-        return { ok: false, code: 'unsupported_profile_action' };
+        return { ok: false, action, code: 'unsupported_profile_action' };
       } catch (err) {
         trace.recordToolCall('website_manage_profile', { ok: false, action });
-        return { ok: false, code: err?.code || 'profile_backend_error' };
+        return { ok: false, action, code: err?.code || 'profile_backend_error' };
       }
     }
 
