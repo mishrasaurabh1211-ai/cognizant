@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Haq Mera AI</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <strong>Haq Mera AI</strong>
+    <label><span data-text="language">Language</span>
+      <select id="locale">
+        <option value="en" lang="en">English</option>
+        <option value="hi" lang="hi">हिन्दी</option>
+        <option value="bn" lang="bn">বাংলা</option>
+      </select>
+    </label>
+  </header>
+  <main>
+    <h1 data-text="heading">Browse government schemes</h1>
+    <p class="notice" data-text="notice">Haq Mera AI is an independent guide. Confirm current details and eligibility with the official source.</p>
+    <label class="search" for="query" data-text="search">Search schemes</label>
+    <input id="query" type="search">
+    <p id="status" role="status"></p>
+    <button id="retry" type="button" data-text="retry" hidden>Try again</button>
+    <ul id="schemes" class="schemes"></ul>
+  </main>
+</body>
+</html>
