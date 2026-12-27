@@ -102,3 +102,31 @@ a { color: #155c44; text-underline-offset: .2em; }
 .eligibility-result {
   font-weight: 650;
 }
+
+.eligibility-fields {
+  align-items: stretch;
+}
+
+.eligibility-fields > label {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+}
+
+.eligibility-fields > label > input,
+.eligibility-fields > label > select {
+  width: 100%;
+  min-width: 0;
+  height: 2.75rem;
+}
+
+/* Give the scheme picker its own line above the questions. */
+label[for="eligibility-scheme"] {
+  display: block;
+}
+
+#eligibility-scheme {
+  display: block;
+  width: min(100%, 34rem);
+  margin-block: .35rem 1rem;
+}

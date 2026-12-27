@@ -207,6 +207,70 @@ function schemeCard(scheme, language, labels) {
   return card;
 }
 
+function renderApplicationGuidance() {
+  const panel = document.querySelector('#application-guidance');
+  const scheme = getSelectedScheme();
+
+  panel.replaceChildren();
+  panel.hidden = true;
+  if (!scheme) return;
+
+  const mandatory = scheme.documents?.mandatory ?? [];
+  const optional = scheme.documents?.optional ?? [];
+  const offlineSteps = scheme.offline_steps ?? [];
+  const hasApplicationLink = /^https?:\/\//i.test(scheme.application_link ?? '');
+
+  if (!mandatory.length && !optional.length && !offlineSteps.length && !hasApplicationLink) {
+    return;
+  }
+
+  const heading = document.createElement('h3');
+  heading.textContent = 'Documents and how to apply';
+  panel.append(heading);
+
+  for (const [title, documents] of [
+    ['Required documents', mandatory],
+    ['Additional documents', optional],
+  ]) {
+    if (!documents.length) continue;
+
+    const subheading = document.createElement('h4');
+    subheading.textContent = title;
+    const checklist = document.createElement('ul');
+
+    for (const documentName of documents) {
+      const item = document.createElement('li');
+      item.textContent = documentName;
+      checklist.append(item);
+    }
+
+    panel.append(subheading, checklist);
+  }
+
+  if (hasApplicationLink) {
+    const link = document.createElement('a');
+    link.href = scheme.application_link;
+    link.textContent = 'Open official application site';
+    panel.append(link);
+  }
+
+  if (offlineSteps.length) {
+    const subheading = document.createElement('h4');
+    subheading.textContent = 'How to apply offline';
+    const steps = document.createElement('ol');
+
+    for (const step of offlineSteps) {
+      const item = document.createElement('li');
+      item.textContent = [step.office_type, step.procedure].filter(Boolean).join(' — ');
+      steps.append(item);
+    }
+
+    panel.append(subheading, steps);
+  }
+
+  panel.hidden = false;
+}
+
 function render() {
   const language = locale.value;
   const labels = messages[language];
@@ -228,6 +292,7 @@ function render() {
   }
 
   renderEligibilityResult(feedback, getSelectedScheme());
+  renderApplicationGuidance();
 }
 
 async function refresh() {
@@ -263,6 +328,7 @@ retry.addEventListener('click', refresh);
 schemeSelect.addEventListener('change', () => {
   renderEligibilityFields();
   renderEligibilityResult(feedback, getSelectedScheme());
+  renderApplicationGuidance();
 });
 
 fields.addEventListener('input', event => {
