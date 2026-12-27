@@ -100,5 +100,10 @@
     }
   ],
   "last_verified": "2026-12-19",
-  "verified_by": "m3"
+  "verified_by": "m3",
+  "localized_benefits_summary": {
+    "en": "Monthly financial assistance for eligible adult women in West Bengal: ₹1,200 per month for SC/ST category women and ₹1,000 per month for General/OBC/other category women via Direct Benefit Transfer.",
+    "hi": "पश्चिम बंगाल की पात्र वयस्क महिलाओं के लिए मासिक वित्तीय सहायता: डायरेक्ट बेनिफिट ट्रांसफर (DBT) के माध्यम से SC/ST वर्ग की महिलाओं को ₹1,200 प्रति माह और सामान्य/OBC/अन्य वर्ग की महिलाओं को ₹1,000 प्रति माह।",
+    "bn": "পশ্চিমবঙ্গের যোগ্য প্রাপ্তবয়স্ক মহিলাদের জন্য মাসিক আর্থিক সহায়তা: ডাইরেক্ট বেনিফিট ট্রান্সফার (DBT)-এর মাধ্যমে SC/ST শ্রেণির মহিলাদের মাসে ₹১,২০০ এবং সাধারণ/OBC/অন্যান্য শ্রেণির মহিলাদের মাসে ₹১,০০০।"
+  }
 }
