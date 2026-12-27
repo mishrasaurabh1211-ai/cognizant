@@ -119,5 +119,10 @@
     }
   ],
   "last_verified": "2026-12-19",
-  "verified_by": "m3"
+  "verified_by": "m3",
+  "localized_benefits_summary": {
+    "en": "One-time financial grant of ₹25,000 for economically stressed families in West Bengal at the time of an adult daughter's first marriage (annual family income ≤ ₹1,50,000), transferred at least 5 days before the proposed marriage date.",
+    "hi": "पश्चिम बंगाल के आर्थिक रूप से कमजोर परिवारों (वार्षिक पारिवारिक आय ≤ ₹1,50,000) को वयस्क बेटी के पहले विवाह के समय ₹25,000 का एकमुश्त वित्तीय अनुदान, जो प्रस्तावित विवाह तिथि से कम से कम 5 दिन पहले हस्तांतरित किया जाता है।",
+    "bn": "পশ্চিমবঙ্গের আর্থিকভাবে দুর্বল পরিবারগুলির (বার্ষিক পারিবারিক আয় ≤ ₹১,৫০,০০০) জন্য প্রাপ্তবয়স্ক কন্যার প্রথম বিবাহের সময় ₹২৫,০০০ এককালীন আর্থিক অনুদান, যা প্রস্তাবিত বিয়ের তারিখের অন্তত ৫ দিন আগে পাঠানো হয়।"
+  }
 }
