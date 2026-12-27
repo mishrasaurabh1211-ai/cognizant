@@ -1,0 +1,2 @@
+-r requirements-m1.txt
+psycopg[binary]>=3.2,<4
