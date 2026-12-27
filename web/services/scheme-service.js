@@ -1,3 +1,4 @@
+export { evaluateScheme } from '../../runtime/eligibility_engine.js';
 const registry = new URL('../../data/schemes/', import.meta.url);
 
 async function loadJson(url) {

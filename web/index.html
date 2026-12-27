@@ -21,6 +21,61 @@
   <main>
     <h1 data-text="heading">Browse government schemes</h1>
     <p class="notice" data-text="notice">Haq Mera AI is an independent guide. Confirm current details and eligibility with the official source.</p>
+    <section class="eligibility-panel" aria-labelledby="eligibility-heading" lang="en">
+  <h2 id="eligibility-heading">Check Lakshmir Bhandar eligibility</h2>
+
+  <form id="eligibility-form">
+    <div class="eligibility-fields">
+      <label>
+        State of residence
+        <select name="state">
+          <option value="">Unanswered</option>
+          <option value="west_bengal">West Bengal</option>
+          <option value="other">Other state</option>
+        </select>
+      </label>
+
+      <label>
+        Gender
+        <select name="gender">
+          <option value="">Unanswered</option>
+          <option value="female">Woman</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+
+      <label>
+        Age in years
+        <input name="age" type="number" min="0" step="1">
+      </label>
+
+      <label>
+        Enrolled in Swasthya Sathi?
+        <select name="swasthya_sathi_enrolled">
+          <option value="">Unanswered</option>
+          <option value="true">Yes</option>
+          <option value="false">No</option>
+        </select>
+      </label>
+
+      <label>
+        Government employee or pensioner?
+        <select name="govt_employee_or_pensioner">
+          <option value="">Unanswered</option>
+          <option value="true">Yes</option>
+          <option value="false">No</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="eligibility-actions">
+      <button type="submit">Check eligibility</button>
+      <button type="reset">Clear answers</button>
+    </div>
+  </form>
+
+  <p id="eligibility-feedback" role="status"></p>
+</section>
     <label class="search" for="query" data-text="search">Search schemes</label>
     <input id="query" type="search">
     <p id="status" role="status"></p>

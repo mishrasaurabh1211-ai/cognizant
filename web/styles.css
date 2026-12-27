@@ -65,3 +65,40 @@ a { color: #155c44; text-underline-offset: .2em; }
 
 .scheme h2 { margin: 0; font-size: 1.2rem; line-height: 1.35; }
 .scheme .metadata { color: #395950; margin: .5rem 0; }
+
+.eligibility-panel {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #cbd9d2;
+  border-radius: .65rem;
+  background: #fff;
+}
+
+.eligibility-panel h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+.eligibility-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+
+.eligibility-fields input,
+.eligibility-fields select {
+  display: block;
+  width: 100%;
+  margin-top: .35rem;
+}
+
+.eligibility-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1rem;
+}
+
+.eligibility-result {
+  font-weight: 650;
+}
