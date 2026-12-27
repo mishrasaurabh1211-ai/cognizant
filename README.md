@@ -16,3 +16,11 @@ Browser-based Open Agentic Web interface for **Haq Mera AI**, helping citizens d
 ```bash
 git clone [https://github.com/mishrasaurabh1211-ai/haq-mera-ai-web-agent.git](https://github.com/mishrasaurabh1211-ai/haq-mera-ai-web-agent.git)
 cd haq-mera-ai-web-agent
+
+
+## Development & Testing
+
+Install the test runner:
+
+```bash
+pip install pytest

@@ -1,5 +1,6 @@
 ﻿from datetime import datetime, timezone
 from decimal import Decimal
+import importlib
 import uuid
 
 import pytest
@@ -17,6 +18,7 @@ from services.profile_service import (
 )
 from services.monitor_schemes import (
     StagedSchemeUpdate,
+    compute_content_hash,
     match_verified_scheme_to_profiles,
     promote_verified_update,
 )
@@ -62,7 +64,7 @@ def test_missing_or_invalid_encryption_key_raises(monkeypatch):
 
     monkeypatch.setenv("PROFILE_ENCRYPTION_KEY", "not-a-valid-fernet-key")
     with pytest.raises(ValueError):
-        Fernet(b"not-a-valid-fernet-key")
+        importlib.reload(profile_service)
 
 
 def test_serialize_profile_gates_decryption_on_consent(fernet_key):
@@ -121,7 +123,7 @@ def _make_staged_update(**overrides):
     defaults = dict(
         scheme_id="pm_kisan_v1",
         source_url="https://pmkisan.gov.in",
-        change_type="modified",
+        change_type="benefit_change",
         previous_hash="old_hash",
         new_hash="new_hash",
         version=2,
@@ -132,6 +134,12 @@ def _make_staged_update(**overrides):
     )
     defaults.update(overrides)
     return StagedSchemeUpdate(**defaults)
+
+
+def test_compute_content_hash_normalizes_whitespace():
+    h1 = compute_content_hash("Benefit:   Rs 6000\nper year")
+    h2 = compute_content_hash("Benefit: Rs 6000 per year")
+    assert h1 == h2
 
 
 def test_promote_verified_update_sets_utc_timestamp_and_strips_verifier():
@@ -160,6 +168,30 @@ def test_matcher_blocks_unverified_scheme():
     scheme = {"scheme_id": "pm_kisan_v1", "verification_status": "unverified"}
     with pytest.raises(ValueError):
         match_verified_scheme_to_profiles(scheme, [], lambda s, p: {"status": "eligible"})
+
+
+def test_matcher_unknown_eligibility_does_not_emit_match():
+    uid = uuid.uuid4()
+    scheme = {
+        "scheme_id": "pm_kisan_v1",
+        "verification_status": "verified",
+        "last_verified": "2026-12-24T07:30:00+00:00",
+        "sources": [{"url": "https://pmkisan.gov.in"}],
+    }
+    profiles = [
+        {
+            "user_id": uid,
+            "consent_given": True,
+            "notification_opt_in": True,
+            "preferred_language": "en",
+        }
+    ]
+    events = match_verified_scheme_to_profiles(
+        scheme,
+        profiles,
+        lambda s, p: {"status": "unknown"},
+    )
+    assert events == []
 
 
 def test_matcher_strict_bools_source_fallback_uuid_and_explainability():
