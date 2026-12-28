@@ -10,7 +10,8 @@
 <body>
   <header class="site-header">
     <strong>Haq Mera AI</strong>
-    <label><span data-text="language">Language</span>
+    <label>
+      <span data-text="language">Language</span>
       <select id="locale">
         <option value="en" lang="en">English</option>
         <option value="hi" lang="hi">हिन्दी</option>
@@ -18,9 +19,33 @@
       </select>
     </label>
   </header>
+
   <main>
     <h1 data-text="heading">Browse government schemes</h1>
-    <p class="notice" data-text="notice">Haq Mera AI is an independent guide. Confirm current details and eligibility with the official source.</p>
+    <p class="notice" data-text="notice">
+      Haq Mera AI is an independent guide. Confirm current details and
+      eligibility with the official source.
+    </p>
+
+    <section class="eligibility-panel" aria-labelledby="eligibility-heading">
+      <h2 id="eligibility-heading" lang="en">Check scheme eligibility</h2>
+
+      <form id="eligibility-form">
+        <label for="eligibility-scheme" lang="en">Scheme</label>
+        <select id="eligibility-scheme" disabled></select>
+
+        <div id="eligibility-fields" class="eligibility-fields"></div>
+
+        <div class="eligibility-actions" lang="en">
+          <button type="submit" disabled>Check eligibility</button>
+          <button type="reset">Clear answers</button>
+        </div>
+      </form>
+
+      <p id="eligibility-feedback" role="status"></p>
+      <section id="application-guidance" lang="en" hidden></section>
+    </section>
+
     <label class="search" for="query" data-text="search">Search schemes</label>
     <input id="query" type="search">
     <p id="status" role="status"></p>
