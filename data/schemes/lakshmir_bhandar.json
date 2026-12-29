@@ -4,9 +4,9 @@
   "jurisdiction": "west_bengal",
   "category": "welfare",
   "localized_names": {
-    "en": "Lakshmir Bhandar",
-    "bn": "লক্ষ্মীর ভাণ্ডার",
-    "hi": "लक्ष्मीर भंडार"
+    "en": "Annapurna Yojana (Annapurna Bhandar)",
+    "hi": "अन्नपूर्णा योजना (अन्नपूर्णा भंडार)",
+    "bn": "অন্নপূর্ণা যোজনা (অন্নপূর্ণা ভান্ডার)"
   },
   "aliases": [
     "lakshmir bhandar",
@@ -14,11 +14,12 @@
     "laxmi bhandar",
     "west bengal women allowance",
     "wb lakshmir bhandar",
-    "Lakshmir Bhandar",
-    "Lakshmi Bhandar",
-    "Annapurna Bhandar"
+    "lakshmi bhandar",
+    "annapurna bhandar",
+    "annapurna yojana",
+    "annapurna"
   ],
-  "benefits_summary": "Monthly financial assistance of ?3,000 per month (?36,000 per year) via Direct Benefit Transfer to eligible women aged 25?60 in West Bengal (maximum two eligible women per family, priority to the eldest). Effective 1 June 2026, replacing Lakshmir Bhandar.",
+  "benefits_summary": "Monthly financial assistance of ₹3,000 per month (₹36,000 per year) via Direct Benefit Transfer to eligible women aged 25–60 in West Bengal (maximum two eligible women per family, priority to the eldest). Effective 1 June 2026, replacing Lakshmir Bhandar.",
   "verification_status": "unverified",
   "application_status": "open",
   "deadline": null,
@@ -105,9 +106,9 @@
   "last_verified": "2026-12-19",
   "verified_by": "m3",
   "localized_benefits_summary": {
-    "en": "Monthly financial assistance for eligible adult women in West Bengal: ₹1,200 per month for SC/ST category women and ₹1,000 per month for General/OBC/other category women via Direct Benefit Transfer.",
-    "hi": "पश्चिम बंगाल की पात्र वयस्क महिलाओं के लिए मासिक वित्तीय सहायता: डायरेक्ट बेनिफिट ट्रांसफर (DBT) के माध्यम से SC/ST वर्ग की महिलाओं को ₹1,200 प्रति माह और सामान्य/OBC/अन्य वर्ग की महिलाओं को ₹1,000 प्रति माह।",
-    "bn": "পশ্চিমবঙ্গের যোগ্য প্রাপ্তবয়স্ক মহিলাদের জন্য মাসিক আর্থিক সহায়তা: ডাইরেক্ট বেনিফিট ট্রান্সফার (DBT)-এর মাধ্যমে SC/ST শ্রেণির মহিলাদের মাসে ₹১,২০০ এবং সাধারণ/OBC/অন্যান্য শ্রেণির মহিলাদের মাসে ₹১,০০০।"
+    "en": "Monthly DBT assistance of ₹3,000/month (₹36,000/year) for eligible women aged 25–60 in West Bengal (max 2 eligible women per family, effective 1 June 2026).",
+    "hi": "पश्चिम बंगाल की 25–60 वर्ष की पात्र महिलाओं को डीबीटी के माध्यम से ₹3,000/माह (₹36,000/वर्ष) की वित्तीय सहायता (प्रति परिवार अधिकतम 2 पात्र महिलाएं, 1 जून 2026 से प्रभावी)।",
+    "bn": "পশ্চিমবঙ্গের 25–60 বছর বয়সী যোগ্য মহিলাদের জন্য ডিবিটির মাধ্যমে মাসে ₹3,000 (বছরে ₹36,000) আর্থিক সহায়তা (প্রতি পরিবারে সর্বোচ্চ 2 জন যোগ্য মহিলা, 1 জুন 2026 থেকে কার্যকর)।"
   },
   "name": "Annapurna Yojana (Annapurna Bhandar)",
   "family_cap": 2,
@@ -117,7 +118,7 @@
     {
       "previous_id": "lakshmir_bhandar_v1",
       "previous_name": "Lakshmir Bhandar",
-      "previous_benefits": "?1,200/month (SC/ST) and ?1,000/month (General/OBC/other)",
+      "previous_benefits": "₹1,200/month (SC/ST) and ₹1,000/month (General/OBC/other)",
       "replaced_on": "2026-06-01",
       "notification_ref": "2411-WCD/O/AB-4/2026",
       "note": "Existing eligible Lakshmir Bhandar beneficiaries migrated to Annapurna Yojana (excluding SIR-2026 deleted/deceased/shifted electors unless under active appeal)."
