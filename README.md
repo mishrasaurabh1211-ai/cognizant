@@ -14,5 +14,20 @@ Browser-based Open Agentic Web interface for **Haq Mera AI**, helping citizens d
 
 ## Quick Start
 ```bash
-git clone [https://github.com/mishrasaurabh1211-ai/cognizant.git](https://github.com/mishrasaurabh1211-ai/cognizant.git)
+git clone https://github.com/mishrasaurabh1211-ai/cognizant.git
 cd cognizant
+```
+
+## Development & Testing
+
+Install dependencies:
+```bash
+pip install -r requirements-m1.txt
+pip install pytest
+```
+
+Run tests:
+```bash
+python -m pytest -v
+node --test tests/m2_*.test.mjs
+```
