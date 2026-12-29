@@ -323,7 +323,10 @@ test('website_manage_profile retrieve refuses hydration and leaves session uncha
   assert.equal(state.evaluationVersion, 0);
   assert.equal(res.trace.consentDecisions.length, 1);
   assert.equal(res.trace.consentDecisions[0].granted, false);
-  assert.ok(!JSON.stringify(res.trace).includes('41'));
+  const stableTrace = JSON.stringify(res.trace, (field, value) =>
+    field === 'durationMs' || field === 'decidedAt' ? undefined : value
+  );
+  assert.doesNotMatch(stableTrace, /\b41\b/);
   rt.destroy();
 });
 
