@@ -231,3 +231,22 @@ def test_matcher_strict_bools_source_fallback_uuid_and_explainability():
     assert ev["matched_rules"] == ["r1"]
     assert ev["action_plan"] == ["apply_online"]
     assert ev["evidence_refs"] == ["clause_1"]
+
+def test_annapurna_income_tax_exclusion_and_source():
+    import json
+    from pathlib import Path
+
+    lb = json.loads(
+        (Path(__file__).resolve().parent.parent / "data" / "schemes" / "lakshmir_bhandar.json").read_text(encoding="utf-8")
+    )
+    rules = lb["eligibility"]["all"]
+    tax_rules = [r for r in rules if r["field"] == "paid_income_tax_last_year"]
+    assert len(tax_rules) == 1
+    assert tax_rules[0]["op"] == "eq"
+    assert tax_rules[0]["value"] is False
+    assert all(r["evidence_ref"] == "wb-wcd-annapurna-yojana" for r in rules)
+
+    # Confirm old Lakshmir Bhandar PDF is gone from sources
+    urls = [s["url"] for s in lb["sources"]]
+    assert not any("Lakshmir" in u or "vikaspedia" in u for u in urls)
+    assert any("socialregistry.wb.gov.in" in u for u in urls)

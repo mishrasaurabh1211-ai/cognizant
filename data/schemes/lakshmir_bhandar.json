@@ -63,15 +63,22 @@
         "op": "eq",
         "value": false,
         "evidence_ref": "wb-wcd-annapurna-yojana"
+      },
+      {
+        "id": "r5_not_income_tax_payer",
+        "field": "paid_income_tax_last_year",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "wb-wcd-annapurna-yojana"
       }
     ]
   },
   "documents": {
     "mandatory": [
-      "Self-declaration of West Bengal residence and non-government employment status",
+      "Self-declaration of West Bengal residence, non-government employment, and non-income-tax-payer status",
       "Coloured passport-size photograph",
       "Self-attested copy of active single-holder savings passbook",
-      "Government-issued identity proof"
+      "Government-issued identity proof (e.g., Aadhaar / Voter ID)"
     ],
     "optional": []
   },
@@ -85,16 +92,10 @@
   ],
   "sources": [
     {
-      "ref_id": "wb-wcd-lakshmir-bhandar",
-      "title": "Notification No. 3399-WCD/12099/5/2021 - Department of Women & Child Development and Social Welfare, GoWB",
-      "url": "https://www.aowbjsws.org/pdf/impord/Notification%20of%20Lakshmir%20Bhandar%20Scheme.pdf",
-      "section_or_page": "Scheme Beneficiaries, Method of Applying & Sanctioning Authority"
-    },
-    {
-      "ref_id": "vikaspedia-lakshmir-bhandar",
-      "title": "Lakshmir Bhandar Scheme - Vikaspedia",
-      "url": "https://schemes.vikaspedia.in/viewcontent/schemesall/state-specific-schemes/welfare-schemes-of-west-bengal/lakhsmir-bhandar-scheme?lgn=en",
-      "section_or_page": "Eligibility, Benefits & Documents"
+      "ref_id": "wb-wcd-annapurna-yojana",
+      "title": "Notification No. 2411-WCD/O/AB-4/2026 (dated 2026-05-19) - Department of Women & Child Development and Social Welfare, GoWB",
+      "url": "https://socialregistry.wb.gov.in/",
+      "section_or_page": "Annapurna Yojana Eligibility, Benefits, Exclusions & Required Documents"
     }
   ],
   "last_verified": "2026-12-19",
