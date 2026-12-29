@@ -13,9 +13,12 @@
     "lakhsmir bhandar",
     "laxmi bhandar",
     "west bengal women allowance",
-    "wb lakshmir bhandar"
+    "wb lakshmir bhandar",
+    "Lakshmir Bhandar",
+    "Lakshmi Bhandar",
+    "Annapurna Bhandar"
   ],
-  "benefits_summary": "Monthly financial assistance for eligible adult women in West Bengal: ₹1,200 per month for SC/ST category women and ₹1,000 per month for General/OBC/other category women via Direct Benefit Transfer.",
+  "benefits_summary": "Monthly financial assistance of ?3,000 per month (?36,000 per year) via Direct Benefit Transfer to eligible women aged 25?60 in West Bengal (maximum two eligible women per family, priority to the eldest). Effective 1 June 2026, replacing Lakshmir Bhandar.",
   "verification_status": "unverified",
   "application_status": "open",
   "deadline": null,
@@ -77,7 +80,7 @@
       "SC/ST caste certificate (mandatory for the ₹1,200/month SC/ST benefit tier)"
     ]
   },
-  "application_link": "https://socialsecurity.wb.gov.in/",
+  "application_link": "https://socialregistry.wb.gov.in/",
   "offline_steps": [
     {
       "office_type": "Duare Sarkar Camp / BDO / SDO / Municipal Corporation",
@@ -105,5 +108,19 @@
     "en": "Monthly financial assistance for eligible adult women in West Bengal: ₹1,200 per month for SC/ST category women and ₹1,000 per month for General/OBC/other category women via Direct Benefit Transfer.",
     "hi": "पश्चिम बंगाल की पात्र वयस्क महिलाओं के लिए मासिक वित्तीय सहायता: डायरेक्ट बेनिफिट ट्रांसफर (DBT) के माध्यम से SC/ST वर्ग की महिलाओं को ₹1,200 प्रति माह और सामान्य/OBC/अन्य वर्ग की महिलाओं को ₹1,000 प्रति माह।",
     "bn": "পশ্চিমবঙ্গের যোগ্য প্রাপ্তবয়স্ক মহিলাদের জন্য মাসিক আর্থিক সহায়তা: ডাইরেক্ট বেনিফিট ট্রান্সফার (DBT)-এর মাধ্যমে SC/ST শ্রেণির মহিলাদের মাসে ₹১,২০০ এবং সাধারণ/OBC/অন্যান্য শ্রেণির মহিলাদের মাসে ₹১,০০০।"
-  }
+  },
+  "name": "Annapurna Yojana (Annapurna Bhandar)",
+  "family_cap": 2,
+  "effective_date": "2026-06-01",
+  "notification_ref": "2411-WCD/O/AB-4/2026 (dated 2026-05-19)",
+  "migration_history": [
+    {
+      "previous_id": "lakshmir_bhandar_v1",
+      "previous_name": "Lakshmir Bhandar",
+      "previous_benefits": "?1,200/month (SC/ST) and ?1,000/month (General/OBC/other)",
+      "replaced_on": "2026-06-01",
+      "notification_ref": "2411-WCD/O/AB-4/2026",
+      "note": "Existing eligible Lakshmir Bhandar beneficiaries migrated to Annapurna Yojana (excluding SIR-2026 deleted/deceased/shifted electors unless under active appeal)."
+    }
+  ]
 }

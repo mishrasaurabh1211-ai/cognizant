@@ -18,7 +18,7 @@
   ],
   "benefits_summary": "Monthly financial assistance of ₹1,500 for selected unemployed jobseekers enrolled with the West Bengal Employment Bank to upgrade skills for employment or self-employment.",
   "verification_status": "unverified",
-  "application_status": "open",
+  "application_status": "review_needed",
   "deadline": null,
   "eligibility": {
     "all": [
@@ -122,5 +122,6 @@
     "en": "Monthly financial assistance of ₹1,500 for selected unemployed jobseekers enrolled with the West Bengal Employment Bank to upgrade skills for employment or self-employment.",
     "hi": "पश्चिम बंगाल एम्प्लॉयमेंट बैंक में पंजीकृत चयनित बेरोजगार नौकरी चाहने वालों को रोजगार या स्वरोजगार के लिए कौशल उन्नयन हेतु ₹1,500 की मासिक वित्तीय सहायता।",
     "bn": "পশ্চিমবঙ্গ এমপ্লয়মেন্ট ব্যাংকে নথিভুক্ত নির্বাচিত বেকার চাকরিপ্রার্থীদের কর্মসংস্থান বা স্বনির্ভরতার জন্য দক্ষতা বৃদ্ধির উদ্দেশ্যে মাসে ₹১,৫০০ আর্থিক সহায়তা।"
-  }
+  },
+  "review_note": "Fresh 2026 selection intake is pending official Employment Bank portal confirmation. Note: BHARSHA succeeds Banglar Yuva Sathi, which is a separate scheme."
 }
