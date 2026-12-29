@@ -27,18 +27,53 @@
   "verification_status": "unverified",
   "application_status": "open",
   "deadline": null,
-  "eligibility": {},
+  "eligibility": {
+    "all": [
+      {
+        "id": "r1_state",
+        "field": "state",
+        "op": "eq",
+        "value": "west_bengal",
+        "evidence_ref": "wb-wcd-annapurna-yojana"
+      },
+      {
+        "id": "r2_gender",
+        "field": "gender",
+        "op": "eq",
+        "value": "female",
+        "evidence_ref": "wb-wcd-annapurna-yojana"
+      },
+      {
+        "id": "r3_age_min",
+        "field": "age",
+        "op": "gte",
+        "value": 25,
+        "evidence_ref": "wb-wcd-annapurna-yojana"
+      },
+      {
+        "id": "r4_age_max",
+        "field": "age",
+        "op": "lte",
+        "value": 60,
+        "evidence_ref": "wb-wcd-annapurna-yojana"
+      },
+      {
+        "id": "r6_not_govt_employee_or_pensioner",
+        "field": "govt_employee_or_pensioner",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "wb-wcd-annapurna-yojana"
+      }
+    ]
+  },
   "documents": {
     "mandatory": [
-      "Swasthya Sathi card",
       "Self-declaration of West Bengal residence and non-government employment status",
       "Coloured passport-size photograph",
       "Self-attested copy of active single-holder savings passbook",
       "Government-issued identity proof"
     ],
-    "optional": [
-      "SC/ST caste certificate (mandatory for the ₹1,200/month SC/ST benefit tier)"
-    ]
+    "optional": []
   },
   "application_link": "https://socialregistry.wb.gov.in/",
   "offline_steps": [
