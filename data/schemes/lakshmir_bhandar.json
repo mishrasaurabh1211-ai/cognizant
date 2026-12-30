@@ -78,7 +78,8 @@
       "Self-declaration of West Bengal residence, non-government employment, and non-income-tax-payer status",
       "Coloured passport-size photograph",
       "Self-attested copy of active single-holder savings passbook",
-      "Government-issued identity proof (e.g., Aadhaar / Voter ID)"
+      "Government-issued identity proof",
+      "Active mobile number"
     ],
     "optional": []
   },
