@@ -66,7 +66,7 @@
       },
       {
         "id": "r5_not_income_tax_payer",
-        "field": "paid_income_tax_last_year",
+        "field": "is_or_was_income_tax_payer",
         "op": "eq",
         "value": false,
         "evidence_ref": "wb-wcd-annapurna-yojana"
@@ -78,7 +78,8 @@
       "Self-declaration of West Bengal residence, non-government employment, and non-income-tax-payer status",
       "Coloured passport-size photograph",
       "Self-attested copy of active single-holder savings passbook",
-      "Government-issued identity proof",
+      "EPIC (Voter ID)",
+      "Aadhaar",
       "Active mobile number"
     ],
     "optional": []
@@ -95,7 +96,7 @@
     {
       "ref_id": "wb-wcd-annapurna-yojana",
       "title": "Notification No. 2411-WCD/O/AB-4/2026 (dated 2026-05-19) - Department of Women & Child Development and Social Welfare, GoWB",
-      "url": "https://socialregistry.wb.gov.in/",
+      "url": "https://wcdsw.wb.gov.in/",
       "section_or_page": "Annapurna Yojana Eligibility, Benefits, Exclusions & Required Documents"
     }
   ],
