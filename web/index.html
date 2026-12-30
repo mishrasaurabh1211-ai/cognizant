@@ -46,6 +46,54 @@
       <section id="application-guidance" lang="en" hidden></section>
     </section>
 
+    <section id="agent-panel" class="eligibility-panel" aria-labelledby="agent-heading" hidden>
+      <h2 id="agent-heading" data-text="agentHeading">Ask Haq Mera AI</h2>
+      <p data-text="agentPrivacy">When you send a message, your chosen AI provider receives the conversation and your eligibility answers. Keep personal identifiers out of chat.</p>
+
+      <details>
+        <summary data-text="agentSettings">AI settings</summary>
+        <form id="agent-settings" class="agent-form" autocomplete="off">
+          <label>
+            <span data-text="agentProvider">AI provider</span>
+            <select id="agent-provider">
+              <option value="gemini">Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="groq">Groq</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+          </label>
+          <label>
+            <span data-text="agentKey">API key</span>
+            <input id="agent-key" type="password" autocomplete="off" spellcheck="false" required>
+          </label>
+          <div class="eligibility-actions">
+            <button type="submit" data-text="agentSaveKey">Save key</button>
+            <button id="agent-clear-key" type="button" data-text="agentClearKey">Clear key</button>
+          </div>
+          <p id="agent-key-status" role="status"></p>
+        </form>
+      </details>
+
+      <div id="agent-messages" role="log" aria-labelledby="agent-heading"></div>
+      <p id="agent-status" role="status"></p>
+      <div id="agent-conflicts"></div>
+
+      <form id="agent-chat" class="agent-form" autocomplete="off">
+        <label for="agent-message" data-text="agentMessage">Message</label>
+        <input id="agent-message" required>
+        <div class="eligibility-actions">
+          <button type="submit" data-text="agentSend">Send</button>
+          <button id="agent-reset-chat" type="button" data-text="agentResetChat">Clear chat</button>
+          <button id="agent-reset-session" type="button" data-text="agentResetSession">Reset session</button>
+        </div>
+      </form>
+
+      <details class="agent-trace">
+        <summary data-text="agentTrace">Execution trace</summary>
+        <ul id="agent-traces"></ul>
+      </details>
+    </section>
+
     <label class="search" for="query" data-text="search">Search schemes</label>
     <input id="query" type="search">
     <p id="status" role="status"></p>

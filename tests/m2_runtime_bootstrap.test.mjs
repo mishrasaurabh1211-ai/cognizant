@@ -77,6 +77,47 @@ test('createLlmClientFromSettings returns null on blank key and passes Gemini ke
   assert.equal(capturedHeaders['x-goog-api-key'], fakeKey);
 });
 
+test('Groq profile tool round trip returns the call and result in chat-completions format', async () => {
+  const rt = await bootHaqMeraRuntime({ fetchImpl: createLocalFetch() });
+  rt.controller.updateProfileField('age', 34);
+
+  const toolCall = {
+    id: 'call_age',
+    type: 'function',
+    function: { name: 'website_update_profile', arguments: '{"patch":{"age":35}}' },
+  };
+  const requests = [];
+  rt.configureLlm({
+    provider: 'groq',
+    apiKey: 'synthetic-test-key',
+    fetchImpl: async (_url, options) => {
+      requests.push(JSON.parse(options.body));
+      const message = requests.length === 1
+        ? { role: 'assistant', content: null, tool_calls: [toolCall] }
+        : { role: 'assistant', content: 'Please confirm the new age.' };
+      return { ok: true, async json() { return { choices: [{ message }] }; } };
+    },
+  });
+
+  const turn = await rt.agent.sendMessage('I am 35 years old');
+  assert.equal(requests.length, 2);
+  const [assistant, result] = requests[1].messages.slice(-2);
+  assert.deepEqual(assistant, { role: 'assistant', content: null, tool_calls: [toolCall] });
+  assert.equal(result.role, 'tool');
+  assert.equal(result.name, toolCall.function.name);
+  assert.equal(result.tool_call_id, toolCall.id);
+  assert.equal(JSON.parse(result.content).conflicts[0].proposedValue, 35);
+
+  assert.equal(turn.ok, true);
+  assert.equal(turn.trace.status, 'completed');
+  assert.equal(turn.reply, 'Please confirm the new age.');
+  assert.equal(rt.controller.getState().profile.age, 34);
+  const [conflict] = rt.controller.getState().pendingConflicts;
+  rt.controller.resolveProfileConflict(conflict.conflictId, 'accept');
+  assert.equal(rt.controller.getState().profile.age, 35);
+  rt.destroy();
+});
+
 test('agent-spec.json references existing files and declared M2 tools', () => {
   const spec = JSON.parse(fs.readFileSync('agent-spec.json', 'utf8'));
   assert.equal(fs.existsSync(spec.runtime.entry), true);

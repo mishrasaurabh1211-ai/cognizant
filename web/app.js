@@ -1,11 +1,7 @@
 import { messages } from './i18n.js';
-import {
-  collectEligibilityFields,
-  evaluateScheme,
-  loadFieldCatalog,
-  loadSchemes,
-  searchSchemes,
-} from './services/scheme-service.js';
+import { createHaqMeraRuntime, loadSchemeBundle } from '../runtime/index.js';
+import { connectAgentPanel } from './agent-panel.js';
+import { collectEligibilityFields, searchSchemes } from './services/scheme-service.js';
 
 const locale = document.querySelector('#locale');
 const query = document.querySelector('#query');
@@ -28,8 +24,10 @@ const resultLabels = {
 let schemes = [];
 let fieldCatalog = {};
 let loadState = 'loading';
-let profile = {};
-let checkedProfile = null;
+let controller;
+let state;
+let results = new Map();
+let showEligibility = false;
 
 function getSelectedScheme() {
   return schemes.find(scheme => scheme.id === schemeSelect.value);
@@ -81,13 +79,13 @@ function createFieldInput(field) {
     select.add(new Option('Yes', 'true'));
     select.add(new Option('No', 'false'));
   } else {
-   for (const value of field.allowed_values) {
-  const label = value
-    .replaceAll('_', ' ')
-    .replace(/\b[a-z]/g, letter => letter.toUpperCase());
+    for (const value of field.allowed_values) {
+      const label = value
+        .replaceAll('_', ' ')
+        .replace(/\b[a-z]/g, letter => letter.toUpperCase());
 
-  select.add(new Option(label, value));
-}
+      select.add(new Option(label, value));
+    }
   }
 
   return select;
@@ -119,7 +117,7 @@ function renderEligibilityFields() {
 
     const input = createFieldInput(field);
     input.name = key;
-    input.value = profile[key] ?? '';
+    input.value = state.profile[key] ?? '';
 
     label.append(input);
     questions.push(label);
@@ -131,9 +129,10 @@ function renderEligibilityFields() {
 
 function renderEligibilityResult(container, scheme) {
   container.replaceChildren();
-  if (!scheme || checkedProfile === null) return;
+  if (!showEligibility || !scheme) return;
 
-  const result = evaluateScheme(scheme, checkedProfile);
+  const result = results.get(scheme.id);
+  if (!result) return;
   const label = document.createElement('span');
   label.lang = 'en';
   label.textContent = resultLabels[result.status];
@@ -189,7 +188,7 @@ function schemeCard(scheme, language, labels) {
     card.append(summary);
   }
 
-  if (checkedProfile !== null) {
+  if (showEligibility) {
     const result = document.createElement('p');
     result.className = 'eligibility-result';
     renderEligibilityResult(result, scheme);
@@ -302,10 +301,21 @@ async function refresh() {
   render();
 
   try {
-    [schemes, fieldCatalog] = await Promise.all([
-      loadSchemes(),
-      loadFieldCatalog(),
-    ]);
+    const bundle = await loadSchemeBundle();
+    const runtime = createHaqMeraRuntime({ ...bundle, initialLocale: locale.value });
+    const sourceUrls = new Map(bundle.manifest.schemes.map(entry => [
+      entry.scheme_id, entry.official_source_url,
+    ]));
+    schemes = runtime.schemeAdapter.getSchemes().map(scheme => ({
+      ...scheme,
+      sourceUrl: sourceUrls.get(scheme.id),
+    }));
+    fieldCatalog = bundle.fieldCatalog.fields;
+    controller = runtime.controller;
+    state = controller.getState();
+    results = new Map(state.evaluationResults.map(result => [result.scheme_id, result]));
+    controller.subscribe(syncEligibility);
+    connectAgentPanel(runtime, revealEligibility);
     loadState = 'ready';
   } catch {
     loadState = 'error';
@@ -316,10 +326,43 @@ async function refresh() {
   render();
 }
 
-locale.addEventListener('change', () => {
-  renderSchemeOptions();
-  renderEligibilityFields();
+function revealEligibility() {
+  showEligibility = true;
   render();
+}
+
+function syncEligibility(nextState) {
+  const previous = state;
+  state = nextState;
+  const reset = state.sessionId !== previous.sessionId;
+  const localeChanged = state.uiLocale !== previous.uiLocale;
+  if (reset) showEligibility = false;
+
+  if (!reset && state.evaluationVersion === previous.evaluationVersion && !localeChanged) return;
+
+  results = new Map(state.evaluationResults.map(result => [result.scheme_id, result]));
+  if (localeChanged || reset) {
+    locale.value = state.uiLocale;
+    renderSchemeOptions();
+    renderEligibilityFields();
+  } else {
+    for (const input of fields.querySelectorAll('input, select')) {
+      if (state.profile[input.name] !== previous.profile[input.name]) {
+        const value = String(state.profile[input.name] ?? '');
+        if (input.value !== value) input.value = value;
+      }
+    }
+  }
+  if (Object.entries(state.profileMetadata).some(([key, metadata]) =>
+    metadata.source === 'agent' && state.profile[key] !== previous.profile[key]
+  )) showEligibility = true;
+
+  render();
+}
+
+locale.addEventListener('change', () => {
+  if (controller) controller.setLocale(locale.value);
+  else render();
 });
 
 query.addEventListener('input', render);
@@ -336,19 +379,20 @@ fields.addEventListener('input', event => {
   const field = fieldCatalog[input.name];
   if (!field) return;
 
-  if (input.value === '' || !input.validity.valid) {
-    delete profile[input.name];
-  } else if (field.value_type === 'number') {
-    profile[input.name] = input.valueAsNumber;
-  } else if (field.value_type === 'boolean') {
-    profile[input.name] = input.value === 'true';
-  } else {
-    profile[input.name] = input.value;
-  }
-
-  if (checkedProfile !== null) {
-    checkedProfile = null;
+  if (showEligibility) {
+    showEligibility = false;
     render();
+  }
+  if (!input.validity.valid) return;
+
+  if (input.value === '') {
+    controller.clearProfileField(input.name);
+  } else if (field.value_type === 'number') {
+    controller.updateProfileField(input.name, input.valueAsNumber);
+  } else if (field.value_type === 'boolean') {
+    controller.updateProfileField(input.name, input.value === 'true');
+  } else {
+    controller.updateProfileField(input.name, input.value);
   }
 });
 
@@ -356,14 +400,15 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   if (checkButton.disabled) return;
 
-  checkedProfile = { ...profile };
-  render();
+  revealEligibility();
 });
 
 form.addEventListener('reset', event => {
   event.preventDefault();
-  profile = {};
-  checkedProfile = null;
+  if (!controller) return;
+
+  showEligibility = false;
+  for (const key of Object.keys(state.profile)) controller.clearProfileField(key);
   renderEligibilityFields();
   render();
 });

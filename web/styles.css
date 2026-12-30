@@ -130,3 +130,38 @@ label[for="eligibility-scheme"] {
   width: min(100%, 34rem);
   margin-block: .35rem 1rem;
 }
+
+.agent-form { margin-block: .75rem; }
+.agent-form label { display: block; margin-block-start: .5rem; }
+.agent-form input, .agent-form select { display: block; max-width: 100%; }
+.agent-trace { margin-block-start: 1rem; }
+
+#agent-messages {
+  max-height: 18rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.agent-message { margin-block: 1rem; }
+.agent-message-content { white-space: pre-line; }
+.agent-message-content > :first-child { margin-block-start: .35rem; }
+.agent-message-content h3 { font-size: 1rem; }
+.agent-message-content ul, .agent-message-content ol { padding-inline-start: 1.5rem; }
+.agent-reply-table { overflow-x: auto; }
+.agent-reply-table table { width: 100%; border-collapse: collapse; }
+.agent-reply-table th, .agent-reply-table td {
+  padding: .45rem .65rem;
+  border: 1px solid #cbd9d2;
+  text-align: start;
+  vertical-align: top;
+}
+
+.agent-conflict {
+  padding: 1rem;
+  margin-block: .75rem;
+  border-inline-start: .25rem solid #438572;
+  background: #e4efe9;
+}
+
+.agent-conflict p { margin: 0; }
+#agent-traces { overflow-wrap: anywhere; }
