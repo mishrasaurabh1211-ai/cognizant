@@ -240,7 +240,7 @@ def test_annapurna_income_tax_exclusion_and_source():
         (Path(__file__).resolve().parent.parent / "data" / "schemes" / "lakshmir_bhandar.json").read_text(encoding="utf-8")
     )
     rules = lb["eligibility"]["all"]
-    tax_rules = [r for r in rules if r["field"] == "is_or_was_income_tax_payer"]
+    tax_rules = [r for r in rules if r["field"] == "is_income_tax_payer"]
     assert len(tax_rules) == 1
     assert tax_rules[0]["op"] == "eq"
     assert tax_rules[0]["value"] is False
@@ -249,4 +249,4 @@ def test_annapurna_income_tax_exclusion_and_source():
     # Confirm old Lakshmir Bhandar PDF is gone from sources
     urls = [s["url"] for s in lb["sources"]]
     assert not any("Lakshmir" in u or "vikaspedia" in u for u in urls)
-    assert any("wcdsw.wb.gov.in" in u for u in urls)
+    assert any("https://wb.gov.in/government-schemes-details-annaapurna-yojana.aspx" == u for u in urls)

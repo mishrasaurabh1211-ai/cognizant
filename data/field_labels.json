@@ -399,6 +399,15 @@
       },
       "value_type": "boolean",
       "question_prompt": "Is your family enrolled under West Bengal's Swasthya Sathi scheme?"
+    },
+    "is_income_tax_payer": {
+      "label": {
+        "en": "Currently pays income tax",
+        "hi": "??????? ??? ???? ????",
+        "bn": "???????? ?????????"
+      },
+      "value_type": "boolean",
+      "question_prompt": "Do you currently pay income tax?"
     }
   }
 }

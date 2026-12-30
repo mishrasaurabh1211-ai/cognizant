@@ -42,11 +42,11 @@
     {
       "file": "lakshmir_bhandar.json",
       "scheme_id": "lakshmir_bhandar_v1",
-      "name_en": "Lakshmir Bhandar",
+      "name_en": "Annapurna Yojana (Annapurna Bhandar)",
       "jurisdiction": "west_bengal",
       "category": "welfare",
       "application_link": "https://socialregistry.wb.gov.in/",
-      "official_source_url": "https://wcdsw.wb.gov.in/",
+      "official_source_url": "https://wb.gov.in/government-schemes-details-annaapurna-yojana.aspx",
       "verification_status": "unverified",
       "last_verified": "2026-12-19",
       "verified_by": "m3"
