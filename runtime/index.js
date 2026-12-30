@@ -75,7 +75,7 @@ export const PROVIDER_PRESETS = Object.freeze({
   groq: Object.freeze({
     router: 'groq',
     baseUrl: 'https:' + '//api.groq.com/openai/v1',
-    defaultModel: 'llama-3.3-70b-versatile',
+    defaultModel: 'openai/gpt-oss-20b',
   }),
   openrouter: Object.freeze({
     router: 'openrouter',
