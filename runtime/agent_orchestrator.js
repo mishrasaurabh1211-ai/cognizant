@@ -239,6 +239,20 @@ export function createOpenAICompatibleClient({
         type: 'function',
         function: { name: t.name, description: t.description, parameters: t.parameters },
       }));
+      const providerMessages = messages.map((message) => {
+        if (message.role !== 'assistant' || !message.tool_calls?.length) return message;
+
+        // Replay normalized runtime tool calls in the chat-completions format.
+        return {
+          ...message,
+          content: message.content || null,
+          tool_calls: message.tool_calls.map((call) => ({
+            id: call.id,
+            type: 'function',
+            function: { name: call.name, arguments: JSON.stringify(call.arguments ?? {}) },
+          })),
+        };
+      });
       const res = await fetchImpl(endpoint, {
         method: 'POST',
         headers: {
@@ -247,7 +261,7 @@ export function createOpenAICompatibleClient({
         },
         body: JSON.stringify({
           model,
-          messages,
+          messages: providerMessages,
           tools: openAiTools,
           tool_choice: 'auto',
           temperature: 0.2,
