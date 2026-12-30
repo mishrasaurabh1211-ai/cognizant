@@ -11,7 +11,8 @@
         "age": 32,
         "swasthya_sathi_enrolled": true,
         "category": "sc",
-        "govt_employee_or_pensioner": false
+        "govt_employee_or_pensioner": false,
+        "is_or_was_income_tax_payer": false
       },
       "expected": {
         "lakshmir_bhandar_v1": "eligible"
