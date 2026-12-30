@@ -1,4 +1,5 @@
 import { getLocalizedErrorMessage, getLocalizedPiiWarning, sanitizeText } from '../runtime/index.js';
+import { renderAgentReply } from './agent-reply.js';
 import { messages } from './i18n.js';
 
 export function connectAgentPanel(runtime, revealEligibility) {
@@ -79,16 +80,24 @@ export function connectAgentPanel(runtime, revealEligibility) {
     }));
   }
 
-  function addMessage(speaker, text, locale) {
-    const line = document.createElement('p');
+  function addMessage(speaker, text, locale, { assistant = false } = {}) {
+    const line = document.createElement('div');
+    line.className = 'agent-message';
     const author = document.createElement('strong');
     author.textContent = speaker;
-    const content = document.createElement('span');
+    const content = document.createElement('div');
+    content.className = 'agent-message-content';
     content.lang = locale;
-    content.textContent = sanitizeText(text);
-    line.append(author, ' · ', content);
+    const safeText = sanitizeText(text);
+    content.append(assistant ? renderAgentReply(safeText) : safeText);
+    line.append(author, content);
     log.append(line);
-    log.scrollTop = log.scrollHeight;
+    if (assistant) {
+      if (log.scrollHeight > log.clientHeight) log.tabIndex = 0;
+      const offset = line.getBoundingClientRect().top - log.getBoundingClientRect().top;
+      // Start at the top of an unusually long answer so the opening stays visible.
+      log.scrollTop = Math.min(log.scrollTop + offset, log.scrollHeight - log.clientHeight);
+    }
   }
 
   function setSending(value) {
@@ -119,7 +128,7 @@ export function connectAgentPanel(runtime, revealEligibility) {
       setSending(false);
       if (turn.ok) {
         addMessage(messages[language].agentYou, text, turn.replyLocale);
-        addMessage('Haq Mera AI', turn.reply, turn.replyLocale);
+        addMessage('Haq Mera AI', turn.reply, turn.replyLocale, { assistant: true });
       } else {
         status.lang = turn.replyLocale;
         status.textContent = turn.reply;
@@ -157,6 +166,7 @@ export function connectAgentPanel(runtime, revealEligibility) {
   panel.querySelector('#agent-reset-session').addEventListener('click', controller.resetSession);
   controller.onCancel(() => {
     log.replaceChildren();
+    log.removeAttribute('tabindex');
     message.value = '';
     setSending(false);
     renderTraces();

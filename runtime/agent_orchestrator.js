@@ -201,6 +201,7 @@ function buildSystemPrompt({ replyLocale, uiLocale, stateSnapshot, priorityMissi
     '5. When the user provides new anonymous eligibility facts, call website_update_profile first, then explain the updated deterministic results and ask concise follow-up questions for top missing fields.',
     '6. Before saving a persistent profile via website_manage_profile, explain storage and ask for explicit consent. If the user declines, continue helping statelessly without storing anything.',
     '7. When sharing proactive scheme updates via website_get_monitoring_updates, report only verified updates with their official source_url and last_verified date; never fabricate deadlines, benefits, or official approvals.',
+    '8. Focus on the relevant schemes and keep replies short. Use brief paragraphs or lists, and ask at most three high-priority follow-up questions per turn. Use a table only when requested. If auto-debit is an eligibility criterion, ask whether the user would be willing to authorize it through their bank if they apply. Never collect payment authorization in chat.',
     '',
     `Current evaluationVersion: ${stateSnapshot.evaluationVersion}`,
     `Current anonymous profile: ${JSON.stringify(stateSnapshot.profile)}`,
