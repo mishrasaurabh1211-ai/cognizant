@@ -5,6 +5,7 @@ import path from 'node:path';
 import {
   bootHaqMeraRuntime,
   createLlmClientFromSettings,
+  extractJwtSubject,
   PROVIDER_PRESETS,
 } from '../runtime/index.js';
 
@@ -138,4 +139,86 @@ test('agent-spec.json references existing files and declared M2 tools', () => {
   assert.equal(spec.guardrails.deterministic_rules_only, true);
   assert.equal(spec.guardrails.explicit_profile_consent, true);
   assert.equal(spec.guardrails.verified_updates_only, true);
+});
+
+test('extractJwtSubject decodes valid JWT sub claim and rejects malformed tokens', () => {
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const payload = Buffer.from(
+    JSON.stringify({ sub: '11111111-2222-4333-8444-555555555555', role: 'user' })
+  ).toString('base64url');
+  const token = `${header}.${payload}.synthetic-sig`;
+
+  assert.equal(extractJwtSubject(token), '11111111-2222-4333-8444-555555555555');
+  assert.equal(extractJwtSubject(`Bearer ${token}`), '11111111-2222-4333-8444-555555555555');
+  assert.equal(extractJwtSubject('not-a-jwt'), null);
+  assert.equal(extractJwtSubject('a.!!!.c'), null);
+  assert.equal(extractJwtSubject(''), null);
+  assert.equal(extractJwtSubject(null), null);
+});
+
+test('configureBackend wires getUserId and profileConsentHandler after boot, and clearBackend fails closed', async () => {
+  const rt = await bootHaqMeraRuntime({ fetchImpl: createLocalFetch() });
+  const userId = '11111111-2222-4333-8444-555555555555';
+  const backendCalls = [];
+
+  const configured = rt.configureBackend({
+    baseUrl: 'http://127.0.0.1:8000',
+    getAuthToken: () => 'synthetic-jwt',
+    getUserId: () => userId,
+    profileConsentHandler: async () => true,
+    fetchImpl: async (url, init) => {
+      backendCalls.push({ url, method: init.method, auth: init.headers.Authorization });
+      return {
+        ok: true,
+        status: 201,
+        headers: { get: () => 'application/json' },
+        async json() {
+          return { user_id: userId, age: 30, consent_given: true, preferred_language: 'en' };
+        },
+      };
+    },
+  });
+  assert.equal(configured, true);
+
+  let llmCalls = 0;
+  rt.configureLlm({
+    provider: 'groq',
+    apiKey: 'synthetic-test-key',
+    fetchImpl: async () => {
+      llmCalls += 1;
+      const message =
+        llmCalls % 2 === 1
+          ? {
+              role: 'assistant',
+              content: null,
+              tool_calls: [
+                {
+                  id: `call_save_${llmCalls}`,
+                  type: 'function',
+                  function: {
+                    name: 'website_manage_profile',
+                    arguments: JSON.stringify({ action: 'create', consent_given: true }),
+                  },
+                },
+              ],
+            }
+          : { role: 'assistant', content: 'Handled profile request.' };
+      return { ok: true, async json() { return { choices: [{ message }] }; } };
+    },
+  });
+
+  rt.controller.updateProfileField('age', 30);
+  const turn1 = await rt.agent.sendMessage('Please save my profile.');
+  assert.equal(turn1.ok, true);
+  assert.equal(backendCalls.length, 1);
+  assert.equal(backendCalls[0].method, 'POST');
+  assert.equal(backendCalls[0].auth, 'Bearer synthetic-jwt');
+
+  rt.clearBackend();
+  assert.equal(rt.getBackendClient(), null);
+  const turn2 = await rt.agent.sendMessage('Save my profile again.');
+  assert.equal(turn2.ok, true);
+  assert.equal(backendCalls.length, 1);
+
+  rt.destroy();
 });

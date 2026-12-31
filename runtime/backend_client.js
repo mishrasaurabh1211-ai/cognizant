@@ -59,6 +59,30 @@ function requireUserId(userId) {
  *
  * Missing/null fields are omitted so deterministic evaluation keeps them as "unknown".
  */
+/**
+ * Extracts the `sub` claim from a JWT payload for client-side route construction only.
+ * Does NOT verify signatures or expiry — the FastAPI backend remains the sole auth authority.
+ */
+export function extractJwtSubject(token) {
+  if (typeof token !== 'string') return null;
+  const cleaned = token.trim().replace(/^Bearer\s+/i, '');
+  const parts = cleaned.split('.');
+  if (parts.length !== 3 || !parts[1]) return null;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const decoded =
+      typeof globalThis.atob === 'function'
+        ? globalThis.atob(padded)
+        : Buffer.from(padded, 'base64').toString('utf8');
+    const payload = JSON.parse(decoded);
+    const sub = typeof payload?.sub === 'string' ? payload.sub.trim() : '';
+    return sub || null;
+  } catch {
+    return null;
+  }
+}
+
 export function extractCatalogProfilePatch(backendProfile, validator) {
   const patch = {};
   const ignoredFields = [];

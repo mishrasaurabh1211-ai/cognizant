@@ -435,6 +435,9 @@ export function createAgentOrchestrator({
 
   let activeClient = llmClient;
   let activeBackendClient = backendClient;
+  let activeGetUserId = typeof getUserId === 'function' ? getUserId : null;
+  let activeProfileConsentHandler =
+    typeof profileConsentHandler === 'function' ? profileConsentHandler : null;
   let conversationHistory = [];
   let traces = [];
   let turnCounter = 0;
@@ -469,6 +472,14 @@ export function createAgentOrchestrator({
 
   function setBackendClient(client) {
     activeBackendClient = client || null;
+  }
+
+  function setUserIdProvider(fn) {
+    activeGetUserId = typeof fn === 'function' ? fn : null;
+  }
+
+  function setProfileConsentHandler(fn) {
+    activeProfileConsentHandler = typeof fn === 'function' ? fn : null;
   }
 
   function getConversationHistory() {
@@ -636,7 +647,7 @@ export function createAgentOrchestrator({
       const snap = controller.getState();
       const allowedChannels = new Set(['web', 'sms', 'voice', 'email']);
       const resolveUserId = async () => {
-        const raw = typeof getUserId === 'function' ? await getUserId() : null;
+        const raw = typeof activeGetUserId === 'function' ? await activeGetUserId() : null;
         return typeof raw === 'string' ? raw.trim() : String(raw ?? '').trim();
       };
 
@@ -672,7 +683,7 @@ export function createAgentOrchestrator({
         payload,
         sharedFields = [],
       }) => {
-        if (typeof profileConsentHandler !== 'function') {
+        if (typeof activeProfileConsentHandler !== 'function') {
           trace.recordConsentDecision({
             origin: 'haq-mera-backend',
             action: consentAction,
@@ -684,7 +695,7 @@ export function createAgentOrchestrator({
 
         let decision;
         try {
-          decision = await profileConsentHandler({
+          decision = await activeProfileConsentHandler({
             action: consentAction,
             toolAction,
             payload: Object.freeze({ ...payload }),
@@ -887,7 +898,7 @@ export function createAgentOrchestrator({
                 : snap.uiLocale || 'en',
           };
 
-          if (typeof profileConsentHandler !== 'function') {
+          if (typeof activeProfileConsentHandler !== 'function') {
             const fail = await confirmTrustedAction({
               consentAction: 'update_preferences',
               toolAction: 'update_preferences',
@@ -939,7 +950,7 @@ export function createAgentOrchestrator({
             policy_version: '1.0',
           };
 
-          if (typeof profileConsentHandler !== 'function') {
+          if (typeof activeProfileConsentHandler !== 'function') {
             const fail = await confirmTrustedAction({
               consentAction: 'record_consent',
               toolAction: 'record_consent',
@@ -980,7 +991,7 @@ export function createAgentOrchestrator({
         if (action === 'delete') {
           const deletePayload = { action: 'delete', permanent: true };
 
-          if (typeof profileConsentHandler !== 'function') {
+          if (typeof activeProfileConsentHandler !== 'function') {
             const fail = await confirmTrustedAction({
               consentAction: 'delete_profile',
               toolAction: 'delete',
@@ -1054,7 +1065,7 @@ export function createAgentOrchestrator({
         }
 
         if (action === 'get_matches') {
-          const rawUid = typeof getUserId === 'function' ? await getUserId() : '';
+          const rawUid = typeof activeGetUserId === 'function' ? await activeGetUserId() : '';
           const userId = typeof rawUid === 'string' ? rawUid.trim() : String(rawUid ?? '').trim();
           if (!userId) {
             trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
@@ -1377,6 +1388,8 @@ export function createAgentOrchestrator({
     setLlmClient,
     clearLlmClient,
     setBackendClient,
+    setUserIdProvider,
+    setProfileConsentHandler,
     getConversationHistory,
     getTraces,
     subscribeTraces,
