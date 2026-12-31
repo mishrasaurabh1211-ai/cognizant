@@ -402,9 +402,9 @@
     },
     "is_income_tax_payer": {
       "label": {
-        "en": "Currently pays income tax",
-        "hi": "??????? ??? ???? ????",
-        "bn": "???????? ?????????"
+        "en": "Do you currently pay income tax?",
+        "hi": "क्या आप वर्तमान में आयकर देते हैं?",
+        "bn": "আপনি কি বর্তমানে আয়কর দেন?"
       },
       "value_type": "boolean",
       "question_prompt": "Do you currently pay income tax?"
