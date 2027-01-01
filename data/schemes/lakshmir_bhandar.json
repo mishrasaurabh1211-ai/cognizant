@@ -4,18 +4,26 @@
   "jurisdiction": "west_bengal",
   "category": "welfare",
   "localized_names": {
-    "en": "Lakshmir Bhandar",
-    "bn": "লক্ষ্মীর ভাণ্ডার",
-    "hi": "लक्ष्मीर भंडार"
+    "en": "Annapurna Yojana (Annapurna Bhandar)",
+    "hi": "अन्नपूर्णा योजना (अन्नपूर्णा भंडार)",
+    "bn": "অন্নপূর্ণা যোজনা (অন্নপূর্ণা ভান্ডার)"
   },
   "aliases": [
     "lakshmir bhandar",
     "lakhsmir bhandar",
     "laxmi bhandar",
     "west bengal women allowance",
-    "wb lakshmir bhandar"
+    "wb lakshmir bhandar",
+    "lakshmi bhandar",
+    "annapurna bhandar",
+    "annapurna yojana",
+    "annapurna",
+    "লক্ষ্মীর ভান্ডার",
+    "লক্ষ্মীর",
+    "लक्ष्मी भंडार",
+    "লক্ষ্মীর ভাণ্ডার"
   ],
-  "benefits_summary": "Monthly financial assistance for eligible adult women in West Bengal: ₹1,200 per month for SC/ST category women and ₹1,000 per month for General/OBC/other category women via Direct Benefit Transfer.",
+  "benefits_summary": "Monthly financial assistance of ₹3,000 per month (₹36,000 per year) via Direct Benefit Transfer to eligible women aged 25–60 in West Bengal (maximum two eligible women per family, priority to the eldest). Effective 1 June 2026, replacing Lakshmir Bhandar.",
   "verification_status": "unverified",
   "application_status": "open",
   "deadline": null,
@@ -26,84 +34,91 @@
         "field": "state",
         "op": "eq",
         "value": "west_bengal",
-        "evidence_ref": "wb-wcd-lakshmir-bhandar"
+        "evidence_ref": "wb-wcd-annapurna-yojana"
       },
       {
         "id": "r2_gender",
         "field": "gender",
         "op": "eq",
         "value": "female",
-        "evidence_ref": "wb-wcd-lakshmir-bhandar"
+        "evidence_ref": "wb-wcd-annapurna-yojana"
       },
       {
         "id": "r3_age_min",
         "field": "age",
         "op": "gte",
         "value": 25,
-        "evidence_ref": "wb-wcd-lakshmir-bhandar"
+        "evidence_ref": "wb-wcd-annapurna-yojana"
       },
       {
         "id": "r4_age_max",
         "field": "age",
         "op": "lte",
         "value": 60,
-        "evidence_ref": "wb-wcd-lakshmir-bhandar"
-      },
-      {
-        "id": "r5_swasthya_sathi",
-        "field": "swasthya_sathi_enrolled",
-        "op": "eq",
-        "value": true,
-        "evidence_ref": "wb-wcd-lakshmir-bhandar"
+        "evidence_ref": "wb-wcd-annapurna-yojana"
       },
       {
         "id": "r6_not_govt_employee_or_pensioner",
         "field": "govt_employee_or_pensioner",
         "op": "eq",
         "value": false,
-        "evidence_ref": "wb-wcd-lakshmir-bhandar"
+        "evidence_ref": "wb-wcd-annapurna-yojana"
+      },
+      {
+        "id": "r5_not_income_tax_payer",
+        "field": "is_income_tax_payer",
+        "op": "eq",
+        "value": false,
+        "evidence_ref": "wb-wcd-annapurna-yojana"
       }
     ]
   },
   "documents": {
     "mandatory": [
-      "Swasthya Sathi card",
-      "Self-declaration of West Bengal residence and non-government employment status",
+      "Self-declaration of West Bengal residence, non-government employment, and non-income-tax-payer status",
       "Coloured passport-size photograph",
       "Self-attested copy of active single-holder savings passbook",
-      "Government-issued identity proof"
+      "EPIC (Voter ID)",
+      "Aadhaar",
+      "Active mobile number"
     ],
-    "optional": [
-      "SC/ST caste certificate (mandatory for the ₹1,200/month SC/ST benefit tier)"
-    ]
+    "optional": []
   },
-  "application_link": "https://socialsecurity.wb.gov.in/",
+  "application_link": "https://socialregistry.wb.gov.in/",
   "offline_steps": [
     {
       "office_type": "Duare Sarkar Camp / BDO / SDO / Municipal Corporation",
       "jurisdiction": "West Bengal",
-      "procedure": "Collect the free Lakshmir Bhandar application form from your nearest Duare Sarkar camp, attach self-attested copies of all supporting documents, and submit it at the camp to receive an acknowledgement receipt."
+      "procedure": "Collect the free Annapurna Yojana application form from your nearest Duare Sarkar camp, attach self-attested copies of all supporting documents, and submit it at the camp to receive an acknowledgement receipt."
     }
   ],
   "sources": [
     {
-      "ref_id": "wb-wcd-lakshmir-bhandar",
-      "title": "Notification No. 3399-WCD/12099/5/2021 - Department of Women & Child Development and Social Welfare, GoWB",
-      "url": "https://www.aowbjsws.org/pdf/impord/Notification%20of%20Lakshmir%20Bhandar%20Scheme.pdf",
-      "section_or_page": "Scheme Beneficiaries, Method of Applying & Sanctioning Authority"
-    },
-    {
-      "ref_id": "vikaspedia-lakshmir-bhandar",
-      "title": "Lakshmir Bhandar Scheme - Vikaspedia",
-      "url": "https://schemes.vikaspedia.in/viewcontent/schemesall/state-specific-schemes/welfare-schemes-of-west-bengal/lakhsmir-bhandar-scheme?lgn=en",
-      "section_or_page": "Eligibility, Benefits & Documents"
+      "ref_id": "wb-wcd-annapurna-yojana",
+      "title": "Notification No. 2411-WCD/O/AB-4/2026 (dated 2026-05-19) - Department of Women & Child Development and Social Welfare, GoWB",
+      "url": "https://wb.gov.in/government-schemes-details-annaapurna-yojana.aspx",
+      "section_or_page": "Annapurna Yojana Eligibility, Benefits, Exclusions & Required Documents"
     }
   ],
   "last_verified": "2026-12-19",
   "verified_by": "m3",
   "localized_benefits_summary": {
-    "en": "Monthly financial assistance for eligible adult women in West Bengal: ₹1,200 per month for SC/ST category women and ₹1,000 per month for General/OBC/other category women via Direct Benefit Transfer.",
-    "hi": "पश्चिम बंगाल की पात्र वयस्क महिलाओं के लिए मासिक वित्तीय सहायता: डायरेक्ट बेनिफिट ट्रांसफर (DBT) के माध्यम से SC/ST वर्ग की महिलाओं को ₹1,200 प्रति माह और सामान्य/OBC/अन्य वर्ग की महिलाओं को ₹1,000 प्रति माह।",
-    "bn": "পশ্চিমবঙ্গের যোগ্য প্রাপ্তবয়স্ক মহিলাদের জন্য মাসিক আর্থিক সহায়তা: ডাইরেক্ট বেনিফিট ট্রান্সফার (DBT)-এর মাধ্যমে SC/ST শ্রেণির মহিলাদের মাসে ₹১,২০০ এবং সাধারণ/OBC/অন্যান্য শ্রেণির মহিলাদের মাসে ₹১,০০০।"
-  }
+    "en": "Monthly DBT assistance of ₹3,000/month (₹36,000/year) for eligible women aged 25–60 in West Bengal (max 2 eligible women per family, effective 1 June 2026).",
+    "hi": "पश्चिम बंगाल की 25–60 वर्ष की पात्र महिलाओं को डीबीटी के माध्यम से ₹3,000/माह (₹36,000/वर्ष) की वित्तीय सहायता (प्रति परिवार अधिकतम 2 पात्र महिलाएं, 1 जून 2026 से प्रभावी)।",
+    "bn": "পশ্চিমবঙ্গের 25–60 বছর বয়সী যোগ্য মহিলাদের জন্য ডিবিটির মাধ্যমে মাসে ₹3,000 (বছরে ₹36,000) আর্থিক সহায়তা (প্রতি পরিবারে সর্বোচ্চ 2 জন যোগ্য মহিলা, 1 জুন 2026 থেকে কার্যকর)।"
+  },
+  "family_cap": 2,
+  "effective_date": "2026-06-01",
+  "notification_ref": "2411-WCD/O/AB-4/2026 (dated 2026-05-19)",
+  "migration_history": [
+    {
+      "previous_id": "lakshmir_bhandar_v1",
+      "previous_name": "Lakshmir Bhandar",
+      "previous_benefits": "₹1,200/month (SC/ST) and ₹1,000/month (General/OBC/other)",
+      "replaced_on": "2026-06-01",
+      "notification_ref": "2411-WCD/O/AB-4/2026",
+      "note": "Existing eligible Lakshmir Bhandar beneficiaries migrated to Annapurna Yojana (excluding SIR-2026 deleted/deceased/shifted electors unless under active appeal)."
+    }
+  ],
+  "application_note": "https://socialregistry.wb.gov.in/ currently serves login, status checks, and grievances. Fresh applicants should submit offline via Duare Sarkar / BDO / SDO / Municipal Corporation camps pending confirmation of the online fresh-application URL."
 }

@@ -6,8 +6,8 @@ import { createFieldValidator, validateFieldValue, validateProfilePatch } from '
 const fieldCatalog = JSON.parse(fs.readFileSync('data/field_labels.json', 'utf8'));
 const validator = createFieldValidator(fieldCatalog);
 
-test('loads all 41 canonical fields from data/field_labels.json', () => {
-  assert.equal(validator.getAllowedFields().length, 41);
+test('loads all 42 canonical fields from data/field_labels.json', () => {
+  assert.equal(validator.getAllowedFields().length, 42);
   assert.equal(validator.hasField('age'), true);
   assert.equal(validator.hasField('aadhaar_number'), false);
 });
