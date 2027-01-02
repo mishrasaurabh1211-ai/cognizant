@@ -25,6 +25,7 @@ import {
   BackendClientError,
   createBackendClient,
   extractCatalogProfilePatch,
+  extractJwtSubject,
 } from './backend_client.js';
 import {
   buildAgentTools,
@@ -49,6 +50,7 @@ export {
   detectSensitivePatterns,
   extractCatalogProfilePatch,
   extractEffectiveFailedRules,
+  extractJwtSubject,
   getLocalizedErrorMessage,
   getLocalizedPiiWarning,
   loadSchemeBundle,
@@ -180,11 +182,32 @@ export function createHaqMeraRuntime({
       return resolvedBackend;
     },
     configureBackend(settings = {}) {
-      resolvedBackend = settings.baseUrl
-        ? createBackendClient({ fetchImpl, ...settings })
+      const {
+        baseUrl = '',
+        getAuthToken = null,
+        getUserId: nextGetUserId,
+        profileConsentHandler: nextConsentHandler,
+        fetchImpl: nextFetchImpl = fetchImpl,
+      } = settings || {};
+      resolvedBackend = baseUrl
+        ? createBackendClient({ baseUrl, getAuthToken, fetchImpl: nextFetchImpl })
         : null;
       agent.setBackendClient(resolvedBackend);
+      if (nextGetUserId !== undefined) {
+        agent.setUserIdProvider(typeof nextGetUserId === 'function' ? nextGetUserId : null);
+      }
+      if (nextConsentHandler !== undefined) {
+        agent.setProfileConsentHandler(
+          typeof nextConsentHandler === 'function' ? nextConsentHandler : null
+        );
+      }
       return Boolean(resolvedBackend && resolvedBackend.isConfigured());
+    },
+    clearBackend() {
+      resolvedBackend = null;
+      agent.setBackendClient(null);
+      agent.setUserIdProvider(null);
+      agent.setProfileConsentHandler(null);
     },
     configureLlm(settings) {
       const client = createLlmClientFromSettings(settings);

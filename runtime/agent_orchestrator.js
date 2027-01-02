@@ -435,6 +435,38 @@ export function createAgentOrchestrator({
 
   let activeClient = llmClient;
   let activeBackendClient = backendClient;
+  let activeGetUserId = typeof getUserId === 'function' ? getUserId : null;
+  let activeProfileConsentHandler =
+    typeof profileConsentHandler === 'function' ? profileConsentHandler : null;
+  let backendGeneration = 0;
+  let backendAbortController = new AbortController();
+
+  function invalidateBackendSession() {
+    backendGeneration += 1;
+    backendAbortController.abort();
+    backendAbortController = new AbortController();
+  }
+
+  function createScopedAbort(signals) {
+    const ac = new AbortController();
+    const cleanups = [];
+    for (const s of signals) {
+      if (!s) continue;
+      if (s.aborted) {
+        ac.abort();
+        break;
+      }
+      const onAbort = () => ac.abort();
+      s.addEventListener('abort', onAbort, { once: true });
+      cleanups.push(() => s.removeEventListener('abort', onAbort));
+    }
+    return {
+      signal: ac.signal,
+      cleanup() {
+        for (const fn of cleanups) fn();
+      },
+    };
+  }
   let conversationHistory = [];
   let traces = [];
   let turnCounter = 0;
@@ -468,7 +500,18 @@ export function createAgentOrchestrator({
   }
 
   function setBackendClient(client) {
+    invalidateBackendSession();
     activeBackendClient = client || null;
+  }
+
+  function setUserIdProvider(fn) {
+    invalidateBackendSession();
+    activeGetUserId = typeof fn === 'function' ? fn : null;
+  }
+
+  function setProfileConsentHandler(fn) {
+    invalidateBackendSession();
+    activeProfileConsentHandler = typeof fn === 'function' ? fn : null;
   }
 
   function getConversationHistory() {
@@ -487,15 +530,32 @@ export function createAgentOrchestrator({
     return () => traceListeners.delete(listener);
   }
 
-  function isTurnStale(turnSessionId, turnGeneration, signal) {
+  function isTurnStale(turnSessionId, turnGeneration, signal, turnBackendGeneration = null) {
     return (
       Boolean(signal?.aborted) ||
       controller.getState().sessionId !== turnSessionId ||
-      controller.getConversationGeneration() !== turnGeneration
+      controller.getConversationGeneration() !== turnGeneration ||
+      (turnBackendGeneration !== null && backendGeneration !== turnBackendGeneration)
     );
   }
 
-  async function executeToolCall(tc, { turnSessionId, turnGeneration, replyLocale, trace, signal }) {
+  async function executeToolCall(
+    tc,
+    { turnSessionId, turnGeneration, turnBackendSession, replyLocale, trace, signal }
+  ) {
+    const turnBackendGeneration = turnBackendSession?.generation ?? null;
+    if (isTurnStale(turnSessionId, turnGeneration, signal, turnBackendGeneration)) {
+      trace.recordToolCall(tc.name || 'unknown_tool', { ok: false, stale: true });
+      return {
+        ok: false,
+        code:
+          turnBackendGeneration !== null && backendGeneration !== turnBackendGeneration
+            ? 'stale_backend_session'
+            : 'stale_turn',
+        stale: true,
+      };
+    }
+
     const args = tc.arguments && typeof tc.arguments === 'object' ? tc.arguments : {};
 
     if (tc.name === 'website_update_profile') {
@@ -599,7 +659,7 @@ export function createAgentOrchestrator({
         sharedFields: requestedFields,
       });
 
-      if (!granted || isTurnStale(turnSessionId, turnGeneration, signal)) {
+      if (!granted || isTurnStale(turnSessionId, turnGeneration, signal, turnBackendGeneration)) {
         trace.recordToolCall('website_query_peer_origin', { ok: false });
         return { ok: false, code: 'consent_denied' };
       }
@@ -618,16 +678,49 @@ export function createAgentOrchestrator({
         context: minimizedContext,
         signal,
       });
+      if (isTurnStale(turnSessionId, turnGeneration, signal, turnBackendGeneration)) {
+        trace.recordToolCall('website_query_peer_origin', { ok: false, stale: true });
+        return { ok: false, code: 'stale_turn', stale: true };
+      }
       trace.recordToolCall('website_query_peer_origin', { ok: true });
       return { ok: true, origin, data: peerResponse };
     }
 
     if (tc.name === 'website_manage_profile') {
       const action = typeof args.action === 'string' ? args.action.trim() : '';
+      const boundBackendClient = turnBackendSession.client;
+      const startBackendGeneration = turnBackendSession.generation;
+      const boundGetUserId = turnBackendSession.getUserId;
+      const boundConsentHandler = turnBackendSession.profileConsentHandler;
+      const backendSignal = signal;
+      const getStaleResult = () => {
+        if (
+          backendGeneration !== startBackendGeneration ||
+          activeBackendClient !== boundBackendClient
+        ) {
+          return {
+            ok: false,
+            code: 'stale_backend_session',
+            stale: true,
+            statelessFallback: true,
+          };
+        }
+        if (isTurnStale(turnSessionId, turnGeneration, signal, startBackendGeneration)) {
+          return { ok: false, code: 'stale_turn', stale: true, statelessFallback: true };
+        }
+        return null;
+      };
+
+      const staleAtEntry = getStaleResult();
+      if (staleAtEntry) {
+        trace.recordToolCall('website_manage_profile', { ok: false, action });
+        return { ...staleAtEntry, action };
+      }
+
       if (
-        !activeBackendClient ||
-        typeof activeBackendClient.isConfigured !== 'function' ||
-        !activeBackendClient.isConfigured()
+        !boundBackendClient ||
+        typeof boundBackendClient.isConfigured !== 'function' ||
+        !boundBackendClient.isConfigured()
       ) {
         trace.recordToolCall('website_manage_profile', { ok: false, action });
         return { ok: false, code: 'backend_not_configured', statelessFallback: true };
@@ -636,7 +729,7 @@ export function createAgentOrchestrator({
       const snap = controller.getState();
       const allowedChannels = new Set(['web', 'sms', 'voice', 'email']);
       const resolveUserId = async () => {
-        const raw = typeof getUserId === 'function' ? await getUserId() : null;
+        const raw = typeof boundGetUserId === 'function' ? await boundGetUserId() : null;
         return typeof raw === 'string' ? raw.trim() : String(raw ?? '').trim();
       };
 
@@ -672,7 +765,7 @@ export function createAgentOrchestrator({
         payload,
         sharedFields = [],
       }) => {
-        if (typeof profileConsentHandler !== 'function') {
+        if (typeof boundConsentHandler !== 'function') {
           trace.recordConsentDecision({
             origin: 'haq-mera-backend',
             action: consentAction,
@@ -684,12 +777,12 @@ export function createAgentOrchestrator({
 
         let decision;
         try {
-          decision = await profileConsentHandler({
+          decision = await boundConsentHandler({
             action: consentAction,
             toolAction,
             payload: Object.freeze({ ...payload }),
             sharedFields: [...sharedFields],
-            signal,
+            signal: backendSignal,
           });
         } catch {
           trace.recordConsentDecision({
@@ -698,17 +791,20 @@ export function createAgentOrchestrator({
             granted: false,
             sharedFields,
           });
+          const staleAfterErr = getStaleResult();
+          if (staleAfterErr) return staleAfterErr;
           return { ok: false, code: 'consent_confirmation_failed', statelessFallback: true };
         }
 
-        if (isTurnStale(turnSessionId, turnGeneration, signal)) {
+        const staleAfterConfirm = getStaleResult();
+        if (staleAfterConfirm) {
           trace.recordConsentDecision({
             origin: 'haq-mera-backend',
             action: consentAction,
             granted: false,
             sharedFields,
           });
-          return { ok: false, code: 'stale_turn', stale: true, statelessFallback: true };
+          return staleAfterConfirm;
         }
 
         if (decision !== true) {
@@ -771,7 +867,14 @@ export function createAgentOrchestrator({
             return { ...confirmation, action };
           }
 
-          const created = await activeBackendClient.createProfile(createPayload, { signal });
+          const created = await boundBackendClient.createProfile(createPayload, {
+            signal: backendSignal,
+          });
+          const staleAfterCreate = getStaleResult();
+          if (staleAfterCreate) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...staleAfterCreate, action };
+          }
           trace.recordToolCall('website_manage_profile', { ok: true, action });
           return {
             ok: true,
@@ -784,15 +887,21 @@ export function createAgentOrchestrator({
 
         if (action === 'retrieve') {
           const userId = await resolveUserId();
+          const staleBeforeGet = getStaleResult();
+          if (staleBeforeGet) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...staleBeforeGet, action };
+          }
           if (!userId) {
             trace.recordToolCall('website_manage_profile', { ok: false, action });
             return { ok: false, action, code: 'authentication_required' };
           }
 
-          const stored = await activeBackendClient.getProfile(userId, { signal });
-          if (isTurnStale(turnSessionId, turnGeneration, signal)) {
+          const stored = await boundBackendClient.getProfile(userId, { signal: backendSignal });
+          const staleAfterGet = getStaleResult();
+          if (staleAfterGet) {
             trace.recordToolCall('website_manage_profile', { ok: false, action });
-            return { ok: false, action, code: 'stale_turn', stale: true };
+            return { ...staleAfterGet, action };
           }
 
           if (stored?.consent_given !== true) {
@@ -845,19 +954,25 @@ export function createAgentOrchestrator({
 
         if (action === 'update') {
           const userId = await resolveUserId();
+          const staleBeforeUpdate = getStaleResult();
+          if (staleBeforeUpdate) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...staleBeforeUpdate, action };
+          }
           if (!userId) {
             trace.recordToolCall('website_manage_profile', { ok: false, action });
             return { ok: false, action, code: 'authentication_required' };
           }
-          if (isTurnStale(turnSessionId, turnGeneration, signal)) {
-            trace.recordToolCall('website_manage_profile', { ok: false, action });
-            return { ok: false, action, code: 'stale_turn', stale: true };
-          }
 
           const updatePayload = buildEditableProfilePayload();
-          const updated = await activeBackendClient.updateProfile(userId, updatePayload, {
-            signal,
+          const updated = await boundBackendClient.updateProfile(userId, updatePayload, {
+            signal: backendSignal,
           });
+          const staleAfterUpdate = getStaleResult();
+          if (staleAfterUpdate) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...staleAfterUpdate, action };
+          }
           trace.recordToolCall('website_manage_profile', { ok: true, action });
           return {
             ok: true,
@@ -887,7 +1002,7 @@ export function createAgentOrchestrator({
                 : snap.uiLocale || 'en',
           };
 
-          if (typeof profileConsentHandler !== 'function') {
+          if (typeof boundConsentHandler !== 'function') {
             const fail = await confirmTrustedAction({
               consentAction: 'update_preferences',
               toolAction: 'update_preferences',
@@ -899,6 +1014,11 @@ export function createAgentOrchestrator({
           }
 
           const userId = await resolveUserId();
+          const staleBeforePref = getStaleResult();
+          if (staleBeforePref) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...staleBeforePref, action };
+          }
           if (!userId) {
             trace.recordToolCall('website_manage_profile', { ok: false, action });
             return { ok: false, action, code: 'authentication_required' };
@@ -915,7 +1035,14 @@ export function createAgentOrchestrator({
             return { ...confirmation, action };
           }
 
-          await activeBackendClient.updatePreferences(userId, prefPayload, { signal });
+          await boundBackendClient.updatePreferences(userId, prefPayload, {
+            signal: backendSignal,
+          });
+          const staleAfterPref = getStaleResult();
+          if (staleAfterPref) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...staleAfterPref, action };
+          }
           trace.recordToolCall('website_manage_profile', { ok: true, action });
           return { ok: true, action, preferences: prefPayload };
         }
@@ -939,7 +1066,7 @@ export function createAgentOrchestrator({
             policy_version: '1.0',
           };
 
-          if (typeof profileConsentHandler !== 'function') {
+          if (typeof boundConsentHandler !== 'function') {
             const fail = await confirmTrustedAction({
               consentAction: 'record_consent',
               toolAction: 'record_consent',
@@ -951,6 +1078,11 @@ export function createAgentOrchestrator({
           }
 
           const userId = await resolveUserId();
+          const staleBeforeConsent = getStaleResult();
+          if (staleBeforeConsent) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...staleBeforeConsent, action };
+          }
           if (!userId) {
             trace.recordToolCall('website_manage_profile', { ok: false, action });
             return { ok: false, action, code: 'authentication_required' };
@@ -967,7 +1099,14 @@ export function createAgentOrchestrator({
             return { ...confirmation, action };
           }
 
-          await activeBackendClient.recordConsent(userId, consentPayload, { signal });
+          await boundBackendClient.recordConsent(userId, consentPayload, {
+            signal: backendSignal,
+          });
+          const staleAfterConsent = getStaleResult();
+          if (staleAfterConsent) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...staleAfterConsent, action };
+          }
           trace.recordToolCall('website_manage_profile', { ok: true, action });
           return {
             ok: true,
@@ -980,7 +1119,7 @@ export function createAgentOrchestrator({
         if (action === 'delete') {
           const deletePayload = { action: 'delete', permanent: true };
 
-          if (typeof profileConsentHandler !== 'function') {
+          if (typeof boundConsentHandler !== 'function') {
             const fail = await confirmTrustedAction({
               consentAction: 'delete_profile',
               toolAction: 'delete',
@@ -992,6 +1131,11 @@ export function createAgentOrchestrator({
           }
 
           const userId = await resolveUserId();
+          const staleBeforeDelete = getStaleResult();
+          if (staleBeforeDelete) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...staleBeforeDelete, action };
+          }
           if (!userId) {
             trace.recordToolCall('website_manage_profile', { ok: false, action });
             return { ok: false, action, code: 'authentication_required' };
@@ -1008,7 +1152,12 @@ export function createAgentOrchestrator({
             return { ...confirmation, action };
           }
 
-          await activeBackendClient.deleteProfile(userId, { signal });
+          await boundBackendClient.deleteProfile(userId, { signal: backendSignal });
+          const staleAfterDelete = getStaleResult();
+          if (staleAfterDelete) {
+            trace.recordToolCall('website_manage_profile', { ok: false, action });
+            return { ...staleAfterDelete, action };
+          }
           trace.recordToolCall('website_manage_profile', { ok: true, action });
           return { ok: true, action, deleted: true };
         }
@@ -1017,24 +1166,54 @@ export function createAgentOrchestrator({
         return { ok: false, action, code: 'unsupported_profile_action' };
       } catch (err) {
         trace.recordToolCall('website_manage_profile', { ok: false, action });
+        const staleOnErr = getStaleResult();
+        if (staleOnErr) return { ...staleOnErr, action };
         return { ok: false, action, code: err?.code || 'profile_backend_error' };
       }
     }
 
     if (tc.name === 'website_get_monitoring_updates') {
       const action = typeof args.action === 'string' ? args.action.trim() : 'list_updates';
-      if (!activeBackendClient || typeof activeBackendClient.isConfigured !== 'function' || !activeBackendClient.isConfigured()) {
+      const boundBackendClient = turnBackendSession.client;
+      const startBackendGeneration = turnBackendSession.generation;
+      const boundGetUserId = turnBackendSession.getUserId;
+      const backendSignal = signal;
+      const getStaleResult = () => {
+        if (
+          backendGeneration !== startBackendGeneration ||
+          activeBackendClient !== boundBackendClient
+        ) {
+          return { ok: false, code: 'stale_backend_session', stale: true };
+        }
+        if (isTurnStale(turnSessionId, turnGeneration, signal, startBackendGeneration)) {
+          return { ok: false, code: 'stale_turn', stale: true };
+        }
+        return null;
+      };
+
+      const staleAtEntry = getStaleResult();
+      if (staleAtEntry) {
+        trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
+        return { ...staleAtEntry, action };
+      }
+
+      if (!boundBackendClient || typeof boundBackendClient.isConfigured !== 'function' || !boundBackendClient.isConfigured()) {
         trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
         return { ok: false, code: 'backend_not_configured' };
       }
 
       try {
         if (action === 'list_updates') {
-          const updates = await activeBackendClient.getMonitoringUpdates({
+          const updates = await boundBackendClient.getMonitoringUpdates({
             verifiedOnly: true,
             schemeId: typeof args.scheme_id === 'string' ? args.scheme_id : '',
-            signal,
+            signal: backendSignal,
           });
+          const stale = getStaleResult();
+          if (stale) {
+            trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
+            return { ...stale, action };
+          }
           trace.recordToolCall('website_get_monitoring_updates', { ok: true, action });
           return {
             ok: true,
@@ -1054,13 +1233,26 @@ export function createAgentOrchestrator({
         }
 
         if (action === 'get_matches') {
-          const rawUid = typeof getUserId === 'function' ? await getUserId() : '';
+          const rawUid = typeof boundGetUserId === 'function' ? await boundGetUserId() : '';
+          const staleBeforeMatches = getStaleResult();
+          if (staleBeforeMatches) {
+            trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
+            return { ...staleBeforeMatches, action };
+          }
           const userId = typeof rawUid === 'string' ? rawUid.trim() : String(rawUid ?? '').trim();
           if (!userId) {
             trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
             return { ok: false, code: 'authentication_required' };
           }
-          const results = await activeBackendClient.getMatchingResults({ userId, signal });
+          const results = await boundBackendClient.getMatchingResults({
+            userId,
+            signal: backendSignal,
+          });
+          const staleAfterMatches = getStaleResult();
+          if (staleAfterMatches) {
+            trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
+            return { ...staleAfterMatches, action };
+          }
           trace.recordToolCall('website_get_monitoring_updates', { ok: true, action });
           return {
             ok: true,
@@ -1085,7 +1277,12 @@ export function createAgentOrchestrator({
             trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
             return { ok: false, code: 'missing_scheme_id' };
           }
-          const history = await activeBackendClient.getSchemeHistory(schemeId, { signal });
+          const history = await boundBackendClient.getSchemeHistory(schemeId, { signal: backendSignal });
+          const staleAfterHistory = getStaleResult();
+          if (staleAfterHistory) {
+            trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
+            return { ...staleAfterHistory, action };
+          }
           trace.recordToolCall('website_get_monitoring_updates', { ok: true, action });
           return { ok: true, action, scheme_id: schemeId, history };
         }
@@ -1094,6 +1291,8 @@ export function createAgentOrchestrator({
         return { ok: false, code: 'unsupported_monitoring_action' };
       } catch (err) {
         trace.recordToolCall('website_get_monitoring_updates', { ok: false, action });
+        const staleOnErr = getStaleResult();
+        if (staleOnErr) return { ...staleOnErr, action };
         return { ok: false, code: err?.code || 'monitoring_backend_error' };
       }
     }
@@ -1106,6 +1305,13 @@ export function createAgentOrchestrator({
     const initialState = controller.getState();
     const turnSessionId = initialState.sessionId;
     const turnGeneration = controller.getConversationGeneration();
+    const turnClient = activeClient;
+    const turnBackendSession = {
+      generation: backendGeneration,
+      client: activeBackendClient,
+      getUserId: activeGetUserId,
+      profileConsentHandler: activeProfileConsentHandler,
+    };
     const replyLocale = resolveReplyLocale(userMessage, initialState.uiLocale);
 
     turnCounter += 1;
@@ -1113,8 +1319,8 @@ export function createAgentOrchestrator({
 
     const trace = createTurnTrace({
       turnId,
-      router: activeClient?.router || null,
-      model: activeClient?.model || null,
+      router: turnClient?.router || null,
+      model: turnClient?.model || null,
       evaluationVersion: initialState.evaluationVersion,
       nowMs,
     });
@@ -1141,7 +1347,7 @@ export function createAgentOrchestrator({
     }
 
     // 2. Zero-key check (QA A01): non-destructive error preserving all state
-    if (!activeClient || (typeof activeClient.hasCredentials === 'function' && !activeClient.hasCredentials())) {
+    if (!turnClient || (typeof turnClient.hasCredentials === 'function' && !turnClient.hasCredentials())) {
       const msg = getLocalizedErrorMessage('missing_api_key', replyLocale);
       const finalTrace = trace.finalize('failed', {
         error: { code: 'missing_api_key', message: msg },
@@ -1165,7 +1371,32 @@ export function createAgentOrchestrator({
     }
     const abortController = new AbortController();
     activeAbortController = abortController;
-    const { signal } = abortController;
+    const scopedTurnAbort = createScopedAbort([
+      abortController.signal,
+      backendAbortController.signal,
+    ]);
+    const { signal } = scopedTurnAbort;
+
+    function finalizeCancelledTurn() {
+      const cancelledTrace = trace.finalize('cancelled', {
+        evaluationVersion: controller.getState().evaluationVersion,
+      });
+      const sameBackendSession = backendGeneration === turnBackendSession.generation;
+      if (controller.getState().sessionId === turnSessionId && sameBackendSession) {
+        traces.push(cancelledTrace);
+      }
+      if (sameBackendSession) {
+        notifyTrace(cancelledTrace);
+      }
+      return {
+        ok: false,
+        cancelled: true,
+        stale: true,
+        reply: '',
+        replyLocale,
+        trace: cancelledTrace,
+      };
+    }
 
     const cleanUserText = String(userMessage || '').trim();
     const priorityMissing = schemeAdapter.getPriorityMissingFields(initialState.evaluationResults, {
@@ -1191,37 +1422,23 @@ export function createAgentOrchestrator({
       let finalReply = '';
 
       for (let step = 0; step < maxSteps; step += 1) {
-        if (isTurnStale(turnSessionId, turnGeneration, signal)) {
-          const cancelledTrace = trace.finalize('cancelled', {
-            evaluationVersion: controller.getState().evaluationVersion,
-          });
-          if (controller.getState().sessionId === turnSessionId) {
-            traces.push(cancelledTrace);
-          }
-          notifyTrace(cancelledTrace);
-          return { ok: false, cancelled: true, stale: true, reply: '', replyLocale, trace: cancelledTrace };
+        if (isTurnStale(turnSessionId, turnGeneration, signal, turnBackendSession.generation)) {
+          return finalizeCancelledTurn();
         }
 
-        if (activeClient.origin) {
-          trace.recordOrigin(activeClient.origin);
+        if (turnClient.origin) {
+          trace.recordOrigin(turnClient.origin);
         }
 
-        const llmResponse = await activeClient.complete({
+        const llmResponse = await turnClient.complete({
           messages: workingMessages,
           tools,
           signal,
         });
 
         // Re-check staleness immediately after awaiting transport
-        if (isTurnStale(turnSessionId, turnGeneration, signal)) {
-          const cancelledTrace = trace.finalize('cancelled', {
-            evaluationVersion: controller.getState().evaluationVersion,
-          });
-          if (controller.getState().sessionId === turnSessionId) {
-            traces.push(cancelledTrace);
-          }
-          notifyTrace(cancelledTrace);
-          return { ok: false, cancelled: true, stale: true, reply: '', replyLocale, trace: cancelledTrace };
+        if (isTurnStale(turnSessionId, turnGeneration, signal, turnBackendSession.generation)) {
+          return finalizeCancelledTurn();
         }
 
         const calls = Array.isArray(llmResponse?.toolCalls) ? llmResponse.toolCalls : [];
@@ -1237,23 +1454,21 @@ export function createAgentOrchestrator({
         });
 
         for (const tc of calls) {
+          if (isTurnStale(turnSessionId, turnGeneration, signal, turnBackendSession.generation)) {
+            return finalizeCancelledTurn();
+          }
+
           const toolResult = await executeToolCall(tc, {
             turnSessionId,
             turnGeneration,
+            turnBackendSession,
             replyLocale,
             trace,
             signal,
           });
 
-          if (isTurnStale(turnSessionId, turnGeneration, signal)) {
-            const cancelledTrace = trace.finalize('cancelled', {
-              evaluationVersion: controller.getState().evaluationVersion,
-            });
-            if (controller.getState().sessionId === turnSessionId) {
-              traces.push(cancelledTrace);
-            }
-            notifyTrace(cancelledTrace);
-            return { ok: false, cancelled: true, stale: true, reply: '', replyLocale, trace: cancelledTrace };
+          if (isTurnStale(turnSessionId, turnGeneration, signal, turnBackendSession.generation)) {
+            return finalizeCancelledTurn();
           }
 
           workingMessages.push({
@@ -1286,15 +1501,8 @@ export function createAgentOrchestrator({
         }
       }
 
-      if (isTurnStale(turnSessionId, turnGeneration, signal)) {
-        const cancelledTrace = trace.finalize('cancelled', {
-          evaluationVersion: controller.getState().evaluationVersion,
-        });
-        if (controller.getState().sessionId === turnSessionId) {
-          traces.push(cancelledTrace);
-        }
-        notifyTrace(cancelledTrace);
-        return { ok: false, cancelled: true, stale: true, reply: '', replyLocale, trace: cancelledTrace };
+      if (isTurnStale(turnSessionId, turnGeneration, signal, turnBackendSession.generation)) {
+        return finalizeCancelledTurn();
       }
 
       conversationHistory.push(
@@ -1319,23 +1527,11 @@ export function createAgentOrchestrator({
         evaluationVersion: controller.getState().evaluationVersion,
       };
     } catch (err) {
-      const wasAborted = isTurnStale(turnSessionId, turnGeneration, signal) || err?.name === 'AbortError';
+      const wasAborted =
+        isTurnStale(turnSessionId, turnGeneration, signal, turnBackendSession.generation) ||
+        err?.name === 'AbortError';
       if (wasAborted) {
-        const cancelledTrace = trace.finalize('cancelled', {
-          evaluationVersion: controller.getState().evaluationVersion,
-        });
-        if (controller.getState().sessionId === turnSessionId) {
-          traces.push(cancelledTrace);
-        }
-        notifyTrace(cancelledTrace);
-        return {
-          ok: false,
-          cancelled: true,
-          stale: true,
-          reply: '',
-          replyLocale,
-          trace: cancelledTrace,
-        };
+        return finalizeCancelledTurn();
       }
 
       const safeError = classifySafeError(err, replyLocale);
@@ -1357,6 +1553,7 @@ export function createAgentOrchestrator({
         error: safeError,
       };
     } finally {
+      scopedTurnAbort.cleanup();
       if (activeAbortController === abortController) {
         activeAbortController = null;
       }
@@ -1364,6 +1561,7 @@ export function createAgentOrchestrator({
   }
 
   function destroy() {
+    invalidateBackendSession();
     if (activeAbortController) {
       activeAbortController.abort();
       activeAbortController = null;
@@ -1377,6 +1575,8 @@ export function createAgentOrchestrator({
     setLlmClient,
     clearLlmClient,
     setBackendClient,
+    setUserIdProvider,
+    setProfileConsentHandler,
     getConversationHistory,
     getTraces,
     subscribeTraces,
