@@ -223,7 +223,7 @@ test('configureBackend wires getUserId and profileConsentHandler after boot, and
   rt.destroy();
 });
 
-test('account switch during pending profile consent invalidates old confirmation and blocks POST under new account', async () => {
+test('account switch during pending profile consent cancels stale turn and blocks POST under new account', async () => {
   const rt = await bootHaqMeraRuntime({ fetchImpl: createLocalFetch() });
   const userA = '11111111-2222-4333-8444-555555555555';
   const userB = '22222222-3333-4444-8555-666666666666';
@@ -261,34 +261,29 @@ test('account switch during pending profile consent invalidates old confirmation
   });
 
   let llmCalls = 0;
-  const observedToolResults = [];
   rt.configureLlm({
     provider: 'groq',
     apiKey: 'synthetic-test-key',
     fetchImpl: async (_url, options) => {
       llmCalls += 1;
       const body = JSON.parse(options.body);
-      const lastMsg = body.messages[body.messages.length - 1];
-      if (lastMsg?.role === 'tool') {
-        observedToolResults.push(JSON.parse(lastMsg.content));
-      }
-      const message =
-        llmCalls % 2 === 1
-          ? {
-              role: 'assistant',
-              content: null,
-              tool_calls: [
-                {
-                  id: `call_switch_${llmCalls}`,
-                  type: 'function',
-                  function: {
-                    name: 'website_manage_profile',
-                    arguments: JSON.stringify({ action: 'create', consent_given: true }),
-                  },
+      const hasToolResult = body.messages.some((m) => m.role === 'tool');
+      const message = !hasToolResult
+        ? {
+            role: 'assistant',
+            content: null,
+            tool_calls: [
+              {
+                id: `call_switch_${llmCalls}`,
+                type: 'function',
+                function: {
+                  name: 'website_manage_profile',
+                  arguments: JSON.stringify({ action: 'create', consent_given: true }),
                 },
-              ],
-            }
-          : { role: 'assistant', content: 'Done.' };
+              },
+            ],
+          }
+        : { role: 'assistant', content: 'Done.' };
       return { ok: true, async json() { return { choices: [{ message }] }; } };
     },
   });
@@ -319,16 +314,21 @@ test('account switch during pending profile consent invalidates old confirmation
   // Resolve the stale Account A confirmation with true
   resolveOldConsent(true);
   const turn1 = await inFlightTurn;
-  assert.equal(turn1.ok, true);
+  assert.equal(turn1.ok, false);
+  assert.equal(turn1.cancelled, true);
+  assert.equal(turn1.stale, true);
+  assert.equal(turn1.trace.status, 'cancelled');
+  assert.equal(turn1.trace.consentDecisions[0].granted, false);
+  assert.equal(llmCalls, 1);
   assert.equal(callsA.length, 0);
   assert.equal(callsB.length, 0);
-  assert.equal(observedToolResults[0].ok, false);
-  assert.equal(observedToolResults[0].code, 'stale_backend_session');
-  assert.equal(turn1.trace.consentDecisions[0].granted, false);
+  assert.equal(rt.agent.getConversationHistory().length, 0);
+  assert.equal(rt.agent.getTraces().length, 0);
 
-  // A new turn under Account B still works cleanly
+  // A fresh turn under Account B still works cleanly
   const turn2 = await rt.agent.sendMessage('Save my profile to the new account.');
   assert.equal(turn2.ok, true);
+  assert.equal(turn2.cancelled, false);
   assert.equal(callsB.length, 1);
   assert.equal(callsB[0].method, 'POST');
   assert.equal(callsB[0].auth, 'Bearer jwt-account-b');
@@ -336,7 +336,7 @@ test('account switch during pending profile consent invalidates old confirmation
   rt.destroy();
 });
 
-test('profile retrieval finishing after clearBackend does not hydrate local eligibility form or locale', async () => {
+test('profile retrieval finishing after clearBackend cancels stale turn and does not hydrate local eligibility form or locale', async () => {
   const rt = await bootHaqMeraRuntime({
     fetchImpl: createLocalFetch(),
     initialLocale: 'en',
@@ -365,34 +365,29 @@ test('profile retrieval finishing after clearBackend does not hydrate local elig
   });
 
   let llmCalls = 0;
-  const observedToolResults = [];
   rt.configureLlm({
     provider: 'groq',
     apiKey: 'synthetic-test-key',
     fetchImpl: async (_url, options) => {
       llmCalls += 1;
       const body = JSON.parse(options.body);
-      const lastMsg = body.messages[body.messages.length - 1];
-      if (lastMsg?.role === 'tool') {
-        observedToolResults.push(JSON.parse(lastMsg.content));
-      }
-      const message =
-        llmCalls === 1
-          ? {
-              role: 'assistant',
-              content: null,
-              tool_calls: [
-                {
-                  id: 'call_retrieve_late',
-                  type: 'function',
-                  function: {
-                    name: 'website_manage_profile',
-                    arguments: JSON.stringify({ action: 'retrieve' }),
-                  },
+      const hasToolResult = body.messages.some((m) => m.role === 'tool');
+      const message = !hasToolResult
+        ? {
+            role: 'assistant',
+            content: null,
+            tool_calls: [
+              {
+                id: 'call_retrieve_late',
+                type: 'function',
+                function: {
+                  name: 'website_manage_profile',
+                  arguments: JSON.stringify({ action: 'retrieve' }),
                 },
-              ],
-            }
-          : { role: 'assistant', content: 'Signed out before loading profile.' };
+              },
+            ],
+          }
+        : { role: 'assistant', content: 'Signed out before loading profile.' };
       return { ok: true, async json() { return { choices: [{ message }] }; } };
     },
   });
@@ -420,14 +415,310 @@ test('profile retrieval finishing after clearBackend does not hydrate local elig
   });
 
   const turn = await inFlightTurn;
-  assert.equal(turn.ok, true);
-  assert.equal(observedToolResults[0].ok, false);
-  assert.equal(observedToolResults[0].code, 'stale_backend_session');
+  assert.equal(turn.ok, false);
+  assert.equal(turn.cancelled, true);
+  assert.equal(turn.stale, true);
+  assert.equal(turn.trace.status, 'cancelled');
+  assert.equal(llmCalls, 1);
+  assert.equal(rt.agent.getConversationHistory().length, 0);
+  assert.equal(rt.agent.getTraces().length, 0);
 
   const finalState = rt.controller.getState();
   assert.deepEqual(finalState.profile, {});
   assert.equal(finalState.evaluationVersion, 0);
   assert.equal(finalState.uiLocale, 'en');
+
+  rt.destroy();
+});
+
+test('account switch while waiting for model response cancels stale turn and blocks profile retrieval under new account', async () => {
+  const rt = await bootHaqMeraRuntime({
+    fetchImpl: createLocalFetch(),
+    initialLocale: 'en',
+  });
+  const userA = '11111111-2222-4333-8444-555555555555';
+  const userB = '22222222-3333-4444-8555-666666666666';
+  const callsA = [];
+  const callsB = [];
+
+  rt.configureBackend({
+    baseUrl: 'http://127.0.0.1:8000',
+    getAuthToken: () => 'jwt-account-a',
+    getUserId: () => userA,
+    profileConsentHandler: async () => true,
+    fetchImpl: async (url, init) => {
+      callsA.push({ url, method: init.method, auth: init.headers.Authorization });
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/json' },
+        async json() {
+          return {
+            user_id: userA,
+            age: 28,
+            state: 'maharashtra',
+            preferred_language: 'hi',
+            consent_given: true,
+          };
+        },
+      };
+    },
+  });
+
+  let firstLlmStarted;
+  const firstLlmStartedPromise = new Promise((resolve) => {
+    firstLlmStarted = resolve;
+  });
+  let resolveFirstLlm;
+  const firstLlmPromise = new Promise((resolve) => {
+    resolveFirstLlm = resolve;
+  });
+
+  let llmCalls = 0;
+  let firstLlmSignal = null;
+  rt.configureLlm({
+    provider: 'groq',
+    apiKey: 'synthetic-test-key',
+    // Intentionally ignore AbortSignal on turn 1 to verify turn-level generation guards
+    fetchImpl: async (_url, options) => {
+      llmCalls += 1;
+      if (llmCalls === 1) {
+        firstLlmSignal = options.signal;
+        firstLlmStarted();
+        return firstLlmPromise;
+      }
+      const body = JSON.parse(options.body);
+      const hasToolResult = body.messages.some((m) => m.role === 'tool');
+      const message = !hasToolResult
+        ? {
+            role: 'assistant',
+            content: null,
+            tool_calls: [
+              {
+                id: `call_retrieve_b_${llmCalls}`,
+                type: 'function',
+                function: {
+                  name: 'website_manage_profile',
+                  arguments: JSON.stringify({ action: 'retrieve' }),
+                },
+              },
+            ],
+          }
+        : { role: 'assistant', content: 'Loaded Account B profile.' };
+      return { ok: true, async json() { return { choices: [{ message }] }; } };
+    },
+  });
+
+  const inFlightTurn = rt.agent.sendMessage('Load my saved profile.');
+  await firstLlmStartedPromise;
+
+  // Switch accounts while the chat turn is still waiting for the model response
+  rt.configureBackend({
+    baseUrl: 'http://127.0.0.1:8000',
+    getAuthToken: () => 'jwt-account-b',
+    getUserId: () => userB,
+    profileConsentHandler: async () => true,
+    fetchImpl: async (url, init) => {
+      callsB.push({ url, method: init.method, auth: init.headers.Authorization });
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/json' },
+        async json() {
+          return {
+            user_id: userB,
+            age: 55,
+            state: 'west_bengal',
+            preferred_language: 'bn',
+            consent_given: true,
+          };
+        },
+      };
+    },
+  });
+
+  assert.equal(firstLlmSignal?.aborted, true);
+
+  // Stale model response finally arrives requesting both profile update and profile retrieval
+  resolveFirstLlm({
+    ok: true,
+    async json() {
+      return {
+        choices: [
+          {
+            message: {
+              role: 'assistant',
+              content: null,
+              tool_calls: [
+                {
+                  id: 'call_stale_patch',
+                  type: 'function',
+                  function: {
+                    name: 'website_update_profile',
+                    arguments: JSON.stringify({ patch: { age: 29 } }),
+                  },
+                },
+                {
+                  id: 'call_stale_retrieve',
+                  type: 'function',
+                  function: {
+                    name: 'website_manage_profile',
+                    arguments: JSON.stringify({ action: 'retrieve' }),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+    },
+  });
+
+  const turn1 = await inFlightTurn;
+  assert.equal(turn1.ok, false);
+  assert.equal(turn1.cancelled, true);
+  assert.equal(turn1.stale, true);
+  assert.equal(turn1.trace.status, 'cancelled');
+  assert.equal(callsA.length, 0);
+  assert.equal(callsB.length, 0);
+  assert.deepEqual(rt.controller.getState().profile, {});
+  assert.equal(rt.controller.getState().evaluationVersion, 0);
+  assert.equal(rt.controller.getState().uiLocale, 'en');
+  assert.equal(rt.agent.getConversationHistory().length, 0);
+  assert.equal(rt.agent.getTraces().length, 0);
+
+  // Fresh turn after account reconfiguration executes cleanly under Account B
+  const turn2 = await rt.agent.sendMessage('Load my saved profile now.');
+  assert.equal(turn2.ok, true);
+  assert.equal(turn2.cancelled, false);
+  assert.equal(turn2.stale, false);
+  assert.equal(callsA.length, 0);
+  assert.equal(callsB.length, 1);
+  assert.equal(callsB[0].method, 'GET');
+  assert.equal(callsB[0].auth, 'Bearer jwt-account-b');
+  assert.ok(callsB[0].url.includes(userB));
+  assert.equal(rt.controller.getState().profile.age, 55);
+  assert.equal(rt.controller.getState().uiLocale, 'bn');
+  assert.equal(rt.agent.getConversationHistory().length, 2);
+  assert.equal(rt.agent.getTraces().length, 1);
+
+  rt.destroy();
+});
+
+test('clearBackend while waiting for model response cancels stale turn and prevents local state mutation', async () => {
+  const rt = await bootHaqMeraRuntime({
+    fetchImpl: createLocalFetch(),
+    initialLocale: 'en',
+  });
+  const userA = '11111111-2222-4333-8444-555555555555';
+  const callsA = [];
+
+  rt.configureBackend({
+    baseUrl: 'http://127.0.0.1:8000',
+    getAuthToken: () => 'jwt-account-a',
+    getUserId: () => userA,
+    profileConsentHandler: async () => true,
+    fetchImpl: async (url, init) => {
+      callsA.push({ url, method: init.method, auth: init.headers.Authorization });
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/json' },
+        async json() {
+          return { user_id: userA, age: 40, consent_given: true, preferred_language: 'en' };
+        },
+      };
+    },
+  });
+
+  let firstLlmStarted;
+  const firstLlmStartedPromise = new Promise((resolve) => {
+    firstLlmStarted = resolve;
+  });
+  let resolveFirstLlm;
+  const firstLlmPromise = new Promise((resolve) => {
+    resolveFirstLlm = resolve;
+  });
+
+  let llmCalls = 0;
+  let firstLlmSignal = null;
+  rt.configureLlm({
+    provider: 'groq',
+    apiKey: 'synthetic-test-key',
+    fetchImpl: async (_url, options) => {
+      llmCalls += 1;
+      if (llmCalls === 1) {
+        firstLlmSignal = options.signal;
+        firstLlmStarted();
+        return firstLlmPromise;
+      }
+      return {
+        ok: true,
+        async json() {
+          return { choices: [{ message: { role: 'assistant', content: 'Stateless reply.' } }] };
+        },
+      };
+    },
+  });
+
+  const inFlightTurn = rt.agent.sendMessage('Load my profile and set my age to 40.');
+  await firstLlmStartedPromise;
+
+  // Sign out while model response is pending
+  rt.clearBackend();
+  assert.equal(firstLlmSignal?.aborted, true);
+
+  resolveFirstLlm({
+    ok: true,
+    async json() {
+      return {
+        choices: [
+          {
+            message: {
+              role: 'assistant',
+              content: null,
+              tool_calls: [
+                {
+                  id: 'call_clear_patch',
+                  type: 'function',
+                  function: {
+                    name: 'website_update_profile',
+                    arguments: JSON.stringify({ patch: { age: 40 } }),
+                  },
+                },
+                {
+                  id: 'call_clear_retrieve',
+                  type: 'function',
+                  function: {
+                    name: 'website_manage_profile',
+                    arguments: JSON.stringify({ action: 'retrieve' }),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      };
+    },
+  });
+
+  const turn1 = await inFlightTurn;
+  assert.equal(turn1.ok, false);
+  assert.equal(turn1.cancelled, true);
+  assert.equal(turn1.stale, true);
+  assert.equal(turn1.trace.status, 'cancelled');
+  assert.equal(callsA.length, 0);
+  assert.deepEqual(rt.controller.getState().profile, {});
+  assert.equal(rt.controller.getState().evaluationVersion, 0);
+  assert.equal(rt.agent.getConversationHistory().length, 0);
+  assert.equal(rt.agent.getTraces().length, 0);
+
+  // Fresh stateless turn after clearBackend succeeds cleanly
+  const turn2 = await rt.agent.sendMessage('What schemes are available?');
+  assert.equal(turn2.ok, true);
+  assert.equal(turn2.reply, 'Stateless reply.');
+  assert.equal(callsA.length, 0);
+  assert.equal(rt.agent.getConversationHistory().length, 2);
 
   rt.destroy();
 });
